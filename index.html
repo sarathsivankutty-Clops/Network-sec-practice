@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FortiGate Troubleshooting Lab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="too-narrow" role="note">
+    <p>The lab needs a window at least 1024px wide. Widen the window or zoom out to continue.</p>
+  </div>
+
+  <div class="app">
+    <nav class="rail" aria-label="Main">
+      <div class="rail-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="12" r="2.5"/><path d="M7 6.5l10 4.5M7 17.5L17 13M5 7.5v9"/></svg><span>FortiGate Lab</span></div>
+      <ul class="rail-list" id="rail-list"></ul>
+      <button type="button" class="rail-item rail-settings" id="open-settings"></button>
+    </nav>
+
+    <div class="shell">
+      <div id="app-banners" class="app-banners"></div>
+      <main id="main" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <div id="sr-polite" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <div id="sr-assertive" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
+
+  <dialog id="dlg" class="dlg" aria-labelledby="dlg-title"></dialog>
+  <div id="popover" class="popover" role="dialog" aria-label="Source details" hidden></div>
+
+  <!-- Engine, data and scenarios: load order from docs/ui-contract.md -->
+  <script src="data/reference-data.js"></script>
+  <script src="data/device-models.js"></script>
+  <script src="data/fortios-tree.js"></script>
+  <script src="scenarios/implicit-deny.js"></script>
+  <script src="scenarios/rpf.js"></script>
+  <script src="scenarios/ipsec-phase2.js"></script>
+  <script src="scenarios/wrong-nat.js"></script>
+  <script src="scenarios/helpers.js"></script>
+  <script src="scenarios/conserve-mode.js"></script>
+  <script src="scenarios/ha-out-of-sync.js"></script>
+  <script src="scenarios/sdwan-member.js"></script>
+  <script src="scenarios/ipsec-phase1.js"></script>
+  <script src="scenarios/vip-unreachable.js"></script>
+  <script src="scenarios/ldap-group.js"></script>
+  <script src="scenarios/https-warning.js"></script>
+  <script src="scenarios/webfilter-block.js"></script>
+  <script src="js/cli-tree.js"></script>
+  <script src="js/device-render.js"></script>
+  <script src="js/device-renderers/system.js"></script>
+  <script src="js/device-renderers/routing.js"></script>
+  <script src="js/device-renderers/l2.js"></script>
+  <script src="js/cli-engine.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/topology.js"></script>
+  <script src="js/quiz-engine.js"></script>
+  <!-- Configure-and-verify labs -->
+  <script src="data/config-schema.js"></script>
+  <script src="js/config-engine.js"></script>
+  <script src="js/lab-sim.js"></script>
+  <script src="js/lab-engine.js"></script>
+  <script src="labs/snat-ip-pool.js"></script>
+  <script src="labs/static-redundancy.js"></script>
+  <script src="labs/vip-port-forward.js"></script>
+  <script src="labs/sdwan.js"></script>
+  <script src="labs/ha-active-passive.js"></script>
+  <script src="labs/ipsec-site-to-site.js"></script>
+  <script src="labs/initial-setup.js"></script>
+  <script src="labs/remote-auth.js"></script>
+  <script src="labs/web-filter.js"></script>
+  <script src="labs/antivirus.js"></script>
+  <script src="labs/ips-app-control.js"></script>
+  <script src="labs/ssl-inspection.js"></script>
+  <script src="labs/fortianalyzer-logging.js"></script>
+  <script src="labs/ipsec-redundant.js"></script>
+  <script src="labs/conserve-mode.js"></script>
+  <script src="data/lab-diagrams.js"></script>
+  <script src="js/app-labs.js"></script>
+  <!-- Exam practice -->
+  <script src="js/exam-engine.js"></script>
+  <script src="exam/helpers.js"></script>
+  <script src="exam/deployment.js"></script>
+  <script src="exam/content.js"></script>
+  <script src="exam/fwauth.js"></script>
+  <script src="exam/routing.js"></script>
+  <script src="exam/vpn.js"></script>
+  <script src="js/app-exam.js"></script>
+  <!-- UI -->
+  <script src="js/app-reference.js"></script>
+  <script src="js/app-progress.js"></script>
+  <script src="js/app-quiz.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

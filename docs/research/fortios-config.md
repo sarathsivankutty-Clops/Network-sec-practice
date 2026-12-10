@@ -1,0 +1,667 @@
+# FortiOS 8.0.3 `config` tables
+
+663 table paths from the table of contents of the official CLI Reference: <https://fortinetweb.s3.amazonaws.com/docs.fortinet.com/v2/attachments/618862e1-3462-11f1-b31d-02356ffb40d9/FortiOS-8.0.3-CLI_Reference.pdf>.
+
+- `config alertemail setting`
+- `config antivirus exempt-list`
+- `config antivirus profile`
+- `config antivirus quarantine`
+- `config antivirus settings`
+- `config application classification`
+- `config application classification-rule`
+- `config application classification-scope`
+- `config application classification-settings`
+- `config application custom`
+- `config application group`
+- `config application list`
+- `config application name`
+- `config application rule-settings`
+- `config application unsanctioned-apps`
+- `config authentication rule`
+- `config authentication scheme`
+- `config authentication setting`
+- `config automation setting`
+- `config aws vpce`
+- `config azure migration`
+- `config azure nva`
+- `config azure vwan-ingress-public-IPs`
+- `config azure vwan-slb`
+- `config casb attribute-match`
+- `config casb profile`
+- `config casb saas-application`
+- `config casb user-activity`
+- `config certificate ca`
+- `config certificate crl`
+- `config certificate hsm-local`
+- `config certificate local`
+- `config certificate remote`
+- `config diameter-filter profile`
+- `config dlp data-type`
+- `config dlp dictionary`
+- `config dlp exact-data-match`
+- `config dlp filepattern`
+- `config dlp fp-doc-source`
+- `config dlp label`
+- `config dlp profile`
+- `config dlp sensitivity`
+- `config dlp sensor`
+- `config dlp settings`
+- `config dnsfilter domain-filter`
+- `config dnsfilter profile`
+- `config dpdk cpus`
+- `config dpdk global`
+- `config emailfilter block-allow-list`
+- `config emailfilter bword`
+- `config emailfilter dnsbl`
+- `config emailfilter fortishield`
+- `config emailfilter iptrust`
+- `config emailfilter mheader`
+- `config emailfilter options`
+- `config emailfilter profile`
+- `config endpoint-control fctems`
+- `config endpoint-control fctems-override`
+- `config endpoint-control settings`
+- `config ethernet-oam cfm`
+- `config extension-controller dataplan`
+- `config extension-controller extender`
+- `config extension-controller extender-profile`
+- `config extension-controller extender-vap`
+- `config extension-controller fortigate`
+- `config extension-controller fortigate-profile`
+- `config file-filter profile`
+- `config firewall DoS-policy`
+- `config firewall DoS-policy6`
+- `config firewall access-proxy-ssh-client-cert`
+- `config firewall access-proxy-virtual-host`
+- `config firewall acl`
+- `config firewall acl6`
+- `config firewall address`
+- `config firewall address6`
+- `config firewall address6-template`
+- `config firewall addrgrp`
+- `config firewall addrgrp6`
+- `config firewall auth-portal`
+- `config firewall central-snat-map`
+- `config firewall city`
+- `config firewall country`
+- `config firewall custom-tag`
+- `config firewall decrypted-traffic-mirror`
+- `config firewall dnstranslation`
+- `config firewall global`
+- `config firewall identity-based-route`
+- `config firewall interface-policy`
+- `config firewall interface-policy6`
+- `config firewall internet-service`
+- `config firewall internet-service-addition`
+- `config firewall internet-service-append`
+- `config firewall internet-service-botnet`
+- `config firewall internet-service-custom`
+- `config firewall internet-service-custom-group`
+- `config firewall internet-service-definition`
+- `config firewall internet-service-extension`
+- `config firewall internet-service-fortiguard`
+- `config firewall internet-service-group`
+- `config firewall internet-service-ipbl-reason`
+- `config firewall internet-service-ipbl-vendor`
+- `config firewall internet-service-list`
+- `config firewall internet-service-name`
+- `config firewall internet-service-owner`
+- `config firewall internet-service-reputation`
+- `config firewall internet-service-sld`
+- `config firewall internet-service-subapp`
+- `config firewall ipmacbinding setting`
+- `config firewall ipmacbinding table`
+- `config firewall ippool`
+- `config firewall ippool6`
+- `config firewall ipv6-eh-filter`
+- `config firewall ip-translation`
+- `config firewall ldb-monitor`
+- `config firewall local-in-policy`
+- `config firewall local-in-policy6`
+- `config firewall multicast-address`
+- `config firewall multicast-address6`
+- `config firewall multicast-policy`
+- `config firewall multicast-policy6`
+- `config firewall network-service-dynamic`
+- `config firewall on-demand-sniffer`
+- `config firewall policy`
+- `config firewall profile-group`
+- `config firewall profile-protocol-options`
+- `config firewall proxy-address`
+- `config firewall proxy-address6`
+- `config firewall proxy-addrgrp`
+- `config firewall proxy-addrgrp6`
+- `config firewall proxy-policy`
+- `config firewall region`
+- `config firewall schedule group`
+- `config firewall schedule onetime`
+- `config firewall schedule recurring`
+- `config firewall security-policy`
+- `config firewall service category`
+- `config firewall service custom`
+- `config firewall service group`
+- `config firewall shaper per-ip-shaper`
+- `config firewall shaper traffic-shaper`
+- `config firewall shaping-policy`
+- `config firewall shaping-profile`
+- `config firewall sniffer`
+- `config firewall ssh host-key`
+- `config firewall ssh local-ca`
+- `config firewall ssh local-key`
+- `config firewall ssh setting`
+- `config firewall ssl setting`
+- `config firewall ssl-server`
+- `config firewall ssl-ssh-profile`
+- `config firewall traffic-class`
+- `config firewall ttl-policy`
+- `config firewall vendor-mac`
+- `config firewall vip`
+- `config firewall vip6`
+- `config firewall vipgrp`
+- `config firewall vipgrp6`
+- `config firewall wildcard-fqdn custom`
+- `config firewall wildcard-fqdn group`
+- `config ftp-proxy explicit`
+- `config gui-notifications event-alerts`
+- `config gui-notifications settings`
+- `config icap local-server`
+- `config icap profile`
+- `config icap server`
+- `config icap server-group`
+- `config ips custom`
+- `config ips decoder`
+- `config ips global`
+- `config ips rule`
+- `config ips rule-settings`
+- `config ips sensor`
+- `config ips settings`
+- `config ips view-map`
+- `config llm profile`
+- `config llm proxy`
+- `config llm server`
+- `config log azure-security-center filter`
+- `config log azure-security-center setting`
+- `config log azure-security-center2 filter`
+- `config log azure-security-center2 setting`
+- `config log custom-field`
+- `config log custom-format`
+- `config log disk filter`
+- `config log disk setting`
+- `config log eventfilter`
+- `config log fortianalyzer filter`
+- `config log fortianalyzer override-filter`
+- `config log fortianalyzer override-setting`
+- `config log fortianalyzer setting`
+- `config log fortianalyzer2 filter`
+- `config log fortianalyzer2 override-filter`
+- `config log fortianalyzer2 override-setting`
+- `config log fortianalyzer2 setting`
+- `config log fortianalyzer3 filter`
+- `config log fortianalyzer3 override-filter`
+- `config log fortianalyzer3 override-setting`
+- `config log fortianalyzer3 setting`
+- `config log fortianalyzer-cloud filter`
+- `config log fortianalyzer-cloud override-filter`
+- `config log fortianalyzer-cloud override-setting`
+- `config log fortianalyzer-cloud setting`
+- `config log fortiguard filter`
+- `config log fortiguard override-filter`
+- `config log fortiguard override-setting`
+- `config log fortiguard setting`
+- `config log gui-display`
+- `config log memory filter`
+- `config log memory global-setting`
+- `config log memory setting`
+- `config log null-device filter`
+- `config log null-device setting`
+- `config log setting`
+- `config log syslogd filter`
+- `config log syslogd override-filter`
+- `config log syslogd override-setting`
+- `config log syslogd setting`
+- `config log syslogd2 filter`
+- `config log syslogd2 override-filter`
+- `config log syslogd2 override-setting`
+- `config log syslogd2 setting`
+- `config log syslogd3 filter`
+- `config log syslogd3 override-filter`
+- `config log syslogd3 override-setting`
+- `config log syslogd3 setting`
+- `config log syslogd4 filter`
+- `config log syslogd4 override-filter`
+- `config log syslogd4 override-setting`
+- `config log syslogd4 setting`
+- `config log tacacs+accounting filter`
+- `config log tacacs+accounting setting`
+- `config log tacacs+accounting2 filter`
+- `config log tacacs+accounting2 setting`
+- `config log tacacs+accounting3 filter`
+- `config log tacacs+accounting3 setting`
+- `config log threat-weight`
+- `config log webtrends filter`
+- `config log webtrends setting`
+- `config monitoring np6-ipsec-engine`
+- `config monitoring npu-hpe`
+- `config nsxt service-chain`
+- `config nsxt setting`
+- `config report layout`
+- `config report setting`
+- `config router access-list`
+- `config router access-list6`
+- `config router aspath-list`
+- `config router auth-path`
+- `config router bfd`
+- `config router bfd6`
+- `config router bgp`
+- `config router community-list`
+- `config router extcommunity-list`
+- `config router isis`
+- `config router key-chain`
+- `config router largecommunity-list`
+- `config router multicast`
+- `config router multicast6`
+- `config router multicast6-flow`
+- `config router multicast-flow`
+- `config router ospf`
+- `config router ospf6`
+- `config router policy`
+- `config router policy6`
+- `config router prefix-list`
+- `config router prefix-list6`
+- `config router rip`
+- `config router ripng`
+- `config router route-map`
+- `config router setting`
+- `config router static`
+- `config router static6`
+- `config router vrf`
+- `config rule fmwp`
+- `config rule iotd`
+- `config rule otdt`
+- `config rule otvp`
+- `config sctp-filter profile`
+- `config ssh-filter profile`
+- `config switch-controller 802-1X-settings`
+- `config switch-controller acl group`
+- `config switch-controller acl ingress`
+- `config switch-controller auto-config custom`
+- `config switch-controller auto-config default`
+- `config switch-controller auto-config policy`
+- `config switch-controller custom-command`
+- `config switch-controller dsl policy`
+- `config switch-controller dynamic-port-policy`
+- `config switch-controller flow-tracking`
+- `config switch-controller fortilink-settings`
+- `config switch-controller global`
+- `config switch-controller igmp-snooping`
+- `config switch-controller igmp-snooping-static-group`
+- `config switch-controller initial-config template`
+- `config switch-controller initial-config vlans`
+- `config switch-controller ip-source-guard-log`
+- `config switch-controller lldp-profile`
+- `config switch-controller lldp-settings`
+- `config switch-controller location`
+- `config switch-controller mac-policy`
+- `config switch-controller managed-switch`
+- `config switch-controller network-monitor-settings`
+- `config switch-controller ptp interface-policy`
+- `config switch-controller ptp profile`
+- `config switch-controller qos dot1p-map`
+- `config switch-controller qos ip-dscp-map`
+- `config switch-controller qos qos-policy`
+- `config switch-controller qos queue-policy`
+- `config switch-controller quarantine`
+- `config switch-controller remote-log`
+- `config switch-controller security-policy 802-1X`
+- `config switch-controller security-policy admin`
+- `config switch-controller security-policy local-access`
+- `config switch-controller sflow`
+- `config switch-controller snmp-community`
+- `config switch-controller snmp-sysinfo`
+- `config switch-controller snmp-trap-threshold`
+- `config switch-controller snmp-user`
+- `config switch-controller storm-control`
+- `config switch-controller storm-control-policy`
+- `config switch-controller stp-instance`
+- `config switch-controller stp-settings`
+- `config switch-controller switch-group`
+- `config switch-controller switch-interface-tag`
+- `config switch-controller switch-log`
+- `config switch-controller switch-profile`
+- `config switch-controller system`
+- `config switch-controller traffic-policy`
+- `config switch-controller traffic-sniffer`
+- `config switch-controller virtual-port-pool`
+- `config switch-controller vlan-policy`
+- `config system 3g-modem custom`
+- `config system accprofile`
+- `config system acme`
+- `config system admin`
+- `config system affinity-interrupt`
+- `config system affinity-packet-redistribution`
+- `config system alarm`
+- `config system alias`
+- `config system api-user`
+- `config system app`
+- `config system arp-table`
+- `config system automation-action`
+- `config system automation-condition`
+- `config system automation-destination`
+- `config system automation-stitch`
+- `config system automation-trigger`
+- `config system autoupdate schedule`
+- `config system auto-install`
+- `config system auto-scale`
+- `config system auto-script`
+- `config system bypass`
+- `config system cellular-data-plan`
+- `config system cellular-modem`
+- `config system central-management`
+- `config system cloud-service`
+- `config system console`
+- `config system csf`
+- `config system custom-language`
+- `config system cwmp`
+- `config system ddns`
+- `config system dedicated-mgmt`
+- `config system device-monitor-maclist`
+- `config system device-status-monitor`
+- `config system device-upgrade`
+- `config system device-upgrade-exemptions`
+- `config system dhcp server`
+- `config system dhcp template`
+- `config system dhcp6 server`
+- `config system digital-io`
+- `config system dnp3-proxy`
+- `config system dns`
+- `config system dns64`
+- `config system dns-database`
+- `config system dns-server`
+- `config system dscp-based-priority`
+- `config system email-server`
+- `config system evpn`
+- `config system external-resource`
+- `config system fabric-vpn`
+- `config system federated-upgrade`
+- `config system fips-cc`
+- `config system fortidata`
+- `config system fortiguard`
+- `config system fortimq`
+- `config system fortindr`
+- `config system fortisandbox`
+- `config system fsso-polling`
+- `config system ftm-push`
+- `config system geneve`
+- `config system geoip-override`
+- `config system global`
+- `config system gre-tunnel`
+- `config system ha`
+- `config system ha-monitor`
+- `config system health-check-fortiguard`
+- `config system icond`
+- `config system ike`
+- `config system interface`
+- `config system ipam`
+- `config system ipip-tunnel`
+- `config system ips`
+- `config system ipsec-aggregate`
+- `config system ips-urlfilter-dns`
+- `config system ips-urlfilter-dns6`
+- `config system ipv6-neighbor-cache`
+- `config system ipv6-tunnel`
+- `config system iscsi`
+- `config system isf-queue-profile`
+- `config system link-monitor`
+- `config system link-sync-group`
+- `config system lldp network-policy`
+- `config system lte-modem`
+- `config system mac-address-table`
+- `config system management-tunnel`
+- `config system mobile-tunnel`
+- `config system modem`
+- `config system mqtt-broker`
+- `config system mqtt-client`
+- `config system nd-proxy`
+- `config system netflow`
+- `config system network-visibility`
+- `config system ngfw-settings`
+- `config system np6`
+- `config system np6xlite`
+- `config system npu`
+- `config system npu-post`
+- `config system npu-setting prp`
+- `config system npu-vlink`
+- `config system ntp`
+- `config system object-tagging`
+- `config system openid-connect`
+- `config system password-policy`
+- `config system password-policy-guest-admin`
+- `config system pcp-server`
+- `config system physical-switch`
+- `config system pppoe-interface`
+- `config system probe-response`
+- `config system proxy-arp`
+- `config system ptp`
+- `config system replacemsg admin`
+- `config system replacemsg alertmail`
+- `config system replacemsg auth`
+- `config system replacemsg automation`
+- `config system replacemsg custom-message`
+- `config system replacemsg fortiguard-wf`
+- `config system replacemsg ftp`
+- `config system replacemsg http`
+- `config system replacemsg icap`
+- `config system replacemsg mail`
+- `config system replacemsg nac-quar`
+- `config system replacemsg spam`
+- `config system replacemsg sslvpn`
+- `config system replacemsg traffic-quota`
+- `config system replacemsg utm`
+- `config system replacemsg webproxy`
+- `config system replacemsg-group`
+- `config system replacemsg-image`
+- `config system resource-limits`
+- `config system saml`
+- `config system sdn-connector`
+- `config system sdn-proxy`
+- `config system sdn-vpn`
+- `config system sdwan`
+- `config system security-rating controls`
+- `config system security-rating settings`
+- `config system serial-port`
+- `config system session-helper`
+- `config system session-ttl`
+- `config system settings`
+- `config system sflow`
+- `config system sit-tunnel`
+- `config system smc-ntp`
+- `config system sms-server`
+- `config system snmp community`
+- `config system snmp mib-view`
+- `config system snmp rmon-stat`
+- `config system snmp sysinfo`
+- `config system snmp user`
+- `config system sov-sase`
+- `config system speed-test-schedule`
+- `config system speed-test-server`
+- `config system speed-test-setting`
+- `config system ssh-config`
+- `config system sso-admin`
+- `config system sso-forticloud-admin`
+- `config system sso-fortigate-cloud-admin`
+- `config system standalone-cluster`
+- `config system storage`
+- `config system stp`
+- `config system switch-interface`
+- `config system theme`
+- `config system timezone`
+- `config system tos-based-priority`
+- `config system vdom`
+- `config system vdom-dns`
+- `config system vdom-exception`
+- `config system vdom-link`
+- `config system vdom-netflow`
+- `config system vdom-property`
+- `config system vdom-radius-server`
+- `config system vdom-sflow`
+- `config system vin-alarm`
+- `config system virtual-switch`
+- `config system virtual-wire-pair`
+- `config system vne-interface`
+- `config system vpce`
+- `config system vxlan`
+- `config system wccp`
+- `config system wireless ap-status`
+- `config system wireless settings`
+- `config system zone`
+- `config telemetry-controller agent`
+- `config telemetry-controller agent-profile`
+- `config telemetry-controller application custom`
+- `config telemetry-controller application predefine`
+- `config telemetry-controller global`
+- `config telemetry-controller profile`
+- `config user adgrp`
+- `config user certificate`
+- `config user domain-controller`
+- `config user exchange`
+- `config user external-identity-provider`
+- `config user fortitoken`
+- `config user fsso`
+- `config user fsso-polling`
+- `config user group`
+- `config user krb-keytab`
+- `config user ldap`
+- `config user local`
+- `config user nac-policy`
+- `config user oidc`
+- `config user password-policy`
+- `config user peer`
+- `config user peergrp`
+- `config user pop3`
+- `config user quarantine`
+- `config user radius`
+- `config user saml`
+- `config user scim`
+- `config user security-exempt-list`
+- `config user setting`
+- `config user tacacs+`
+- `config videofilter keyword`
+- `config videofilter profile`
+- `config videofilter youtube-key`
+- `config virtual-patch profile`
+- `config voice-controller managed-voice`
+- `config voice-controller prompt-language`
+- `config voice-controller voice-profile`
+- `config voip profile`
+- `config vpn certificate ca`
+- `config vpn certificate crl`
+- `config vpn certificate hsm-local`
+- `config vpn certificate local`
+- `config vpn certificate ocsp-server`
+- `config vpn certificate remote`
+- `config vpn certificate setting`
+- `config vpn ipsec concentrator`
+- `config vpn ipsec fec`
+- `config vpn ipsec manualkey`
+- `config vpn ipsec manualkey-interface`
+- `config vpn ipsec phase1`
+- `config vpn ipsec phase1-interface`
+- `config vpn ipsec phase2`
+- `config vpn ipsec phase2-interface`
+- `config vpn kmip-server`
+- `config vpn l2tp`
+- `config vpn pptp`
+- `config vpn qkd`
+- `config vpn ssl settings`
+- `config vpn ssl web portal`
+- `config vpn ssl web realm`
+- `config vpn ssl web user-bookmark`
+- `config vpn ssl web user-group-bookmark`
+- `config waf main-class`
+- `config waf profile`
+- `config waf signature`
+- `config waf sub-class`
+- `config wanopt auth-group`
+- `config wanopt cache-service`
+- `config wanopt content-delivery-network-rule`
+- `config wanopt peer`
+- `config wanopt profile`
+- `config wanopt remote-storage`
+- `config wanopt settings`
+- `config wanopt webcache`
+- `config web-proxy debug-url`
+- `config web-proxy explicit`
+- `config web-proxy fast-fallback`
+- `config web-proxy forward-server`
+- `config web-proxy forward-server-group`
+- `config web-proxy global`
+- `config web-proxy isolator-server`
+- `config web-proxy profile`
+- `config web-proxy url-match`
+- `config web-proxy wisp`
+- `config webfilter content`
+- `config webfilter content-header`
+- `config webfilter fortiguard`
+- `config webfilter fortiguard-image-tags`
+- `config webfilter ftgd-local-cat`
+- `config webfilter ftgd-local-rating`
+- `config webfilter ftgd-local-risk`
+- `config webfilter ftgd-risk-level`
+- `config webfilter ips-urlfilter-cache-setting`
+- `config webfilter ips-urlfilter-setting`
+- `config webfilter ips-urlfilter-setting6`
+- `config webfilter override`
+- `config webfilter profile`
+- `config webfilter search-engine`
+- `config webfilter urlfilter`
+- `config wireless-controller access-control-list`
+- `config wireless-controller apcfg-profile`
+- `config wireless-controller ap-status`
+- `config wireless-controller arrp-profile`
+- `config wireless-controller ble-profile`
+- `config wireless-controller bonjour-profile`
+- `config wireless-controller global`
+- `config wireless-controller hotspot20 anqp-3gpp-cellular`
+- `config wireless-controller hotspot20 anqp-ip-address-type`
+- `config wireless-controller hotspot20 anqp-nai-realm`
+- `config wireless-controller hotspot20 anqp-network-auth-type`
+- `config wireless-controller hotspot20 anqp-roaming-consortium`
+- `config wireless-controller hotspot20 anqp-venue-name`
+- `config wireless-controller hotspot20 anqp-venue-url`
+- `config wireless-controller hotspot20 h2qp-advice-of-charge`
+- `config wireless-controller hotspot20 h2qp-conn-capability`
+- `config wireless-controller hotspot20 h2qp-operator-name`
+- `config wireless-controller hotspot20 h2qp-osu-provider`
+- `config wireless-controller hotspot20 h2qp-osu-provider-nai`
+- `config wireless-controller hotspot20 h2qp-terms-and-conditions`
+- `config wireless-controller hotspot20 h2qp-wan-metric`
+- `config wireless-controller hotspot20 hs-profile`
+- `config wireless-controller hotspot20 icon`
+- `config wireless-controller hotspot20 qos-map`
+- `config wireless-controller inter-controller`
+- `config wireless-controller log`
+- `config wireless-controller lw-profile`
+- `config wireless-controller mpsk-profile`
+- `config wireless-controller nac-profile`
+- `config wireless-controller qos-profile`
+- `config wireless-controller region`
+- `config wireless-controller setting`
+- `config wireless-controller snmp`
+- `config wireless-controller ssid-policy`
+- `config wireless-controller syslog-profile`
+- `config wireless-controller timers`
+- `config wireless-controller vap`
+- `config wireless-controller vap-group`
+- `config wireless-controller wag-profile`
+- `config wireless-controller wids-profile`
+- `config wireless-controller wtp`
+- `config wireless-controller wtp-group`
+- `config wireless-controller wtp-profile`
+- `config ztna connector-edge`
+- `config ztna destination`
+- `config ztna reverse-connector`
+- `config ztna service-connector`
+- `config ztna traffic-forward-proxy`
+- `config ztna web-portal`
+- `config ztna web-portal-bookmark`
+- `config ztna web-proxy`

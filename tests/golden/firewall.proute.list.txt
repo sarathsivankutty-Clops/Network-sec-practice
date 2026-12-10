@@ -1,0 +1,10 @@
+SOURCE: https://community.fortinet.com/fortigate-3/technical-tip-verify-the-matching-policy-route-93265 | TIER: kb | VERSION: unspecified | CHECKED80: no
+list route policy info(vf=root):
+id=1 dscp_tag=0xff 0xff flags=0x0 tos=0x00 tos_mask=0x00 protocol=0 sport=0:0 iif=5 dport=0-65535 oif=3(port1) gwy=10.5.31.254
+source wildcard(1): 172.31.135.0/255.255.255.248
+destination wildcard(1): 0.0.0.0/0.0.0.0
+hit_count=1 last_used=2020-10-22 08:00:45
+id=2 dscp_tag=0xff 0xff flags=0x0 tos=0x00 tos_mask=0x00 protocol=0 sport=0:0 iif=5 dport=0-65535 oif=4(port2) gwy=10.5.63.254
+source wildcard(1): 172.31.134.0/255.255.255.248
+destination wildcard(1): 0.0.0.0/0.0.0.0
+hit_count=0 last_used=2020-10-22 09:00:50

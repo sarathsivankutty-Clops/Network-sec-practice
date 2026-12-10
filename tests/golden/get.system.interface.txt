@@ -1,0 +1,3 @@
+SOURCE: https://community.fortinet.com/fortigate-3/technical-tip-configuring-and-verifying-a-gre-tunnel-between-two-fortigates-static-routing-95134 | TIER: kb | VERSION: unspecified | CHECKED80: no
+== [ toFG1 ]
+name: toFG1 ip: 0.0.0.0 0.0.0.0   status: up    netbios-forward: disable    type: tunnel   netflow-sampler: disable    sflow-sampler: disable    scan-botnet-connections: disable    explicit-web-proxy: disable    explicit-ftp-proxy: disable    wccp: disable

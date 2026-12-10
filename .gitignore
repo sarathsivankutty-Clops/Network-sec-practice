@@ -1,0 +1,7 @@
+node_modules/
+.firecrawl/
+test-results/
+.playwright-mcp/
+*.db
+__pycache__/
+.superpowers/

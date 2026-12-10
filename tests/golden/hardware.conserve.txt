@@ -1,0 +1,8 @@
+SOURCE: https://docs.fortinet.com/document/fortigate/8.0.2/administration-guide/194558/conserve-mode | TIER: docs | VERSION: 8.0.2 | CHECKED80: yes
+memory conserve mode:                        on
+total RAM:                                          997 MB
+memory used:                                        735 MB   73% of total RAM
+memory freeable:                                    173 MB   17% of total RAM
+memory used + freeable threshold extreme:           947 MB   95% of total RAM
+memory used threshold red:                          877 MB   88% of total RAM
+memory used threshold green:                        817 MB   82% of total RAM

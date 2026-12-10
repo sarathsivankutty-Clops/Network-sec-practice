@@ -1,0 +1,8 @@
+SOURCE: https://marcstech.blog/archives/fortigate-vagrant-box-vmware-fusion/ | TIER: adapted | VERSION: 6.0.2 | CHECKED80: no
+== [onboard]
+    ==[port1]
+        mode: dhcp
+        ip: 192.168.200.132 255.255.255.0
+        ipv6: ::/0
+        status: up
+        speed: 1000Mbps (Duplex: full)

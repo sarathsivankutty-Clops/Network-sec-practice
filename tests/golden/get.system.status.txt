@@ -1,0 +1,33 @@
+SOURCE: https://community.fortinet.com/fortigate-3/technical-tip-explaining-get-system-status-command-output-154964 | TIER: kb | VERSION: 7.2.6 | CHECKED80: no
+Version: FortiGate-VM64-KVM v7.2.6,build1575,230926 (GA.F)
+Security Level: 1
+Firmware Signature: certified
+Virus-DB: 1.00000(2018-04-09 18:07)
+Extended DB: 1.00000(2018-04-09 18:07)
+Extreme DB: 1.00000(2018-04-09 18:07)
+AV AI/ML Model: 0.00000(2001-01-01 00:00)
+IPS-DB: 6.00741(2015-12-01 02:30)
+IPS-ETDB: 6.00741(2015-12-01 02:30)
+APP-DB: 6.00741(2015-12-01 02:30)
+FMWP-DB: 0.00000(2001-01-01 00:00)
+INDUSTRIAL-DB: 6.00741(2015-12-01 02:30)
+IPS Malicious URL Database: 1.00001(2015-01-01 01:01)
+IoT-Detect: 0.00000(2022-08-17 17:31)
+Serial-Number: FGVM01xxxx10000000
+License Status: Valid
+VM Resources: 1 CPU/1 allowed, 1992 MB RAM
+Log hard disk: Available
+Hostname: Fortinet
+Private Encryption: Disable
+Operation Mode: NAT
+Current virtual domain: root
+Max number of virtual domains: 10
+Virtual domains status: 1 in NAT mode, 0 in TP mode
+Virtual domain configuration: disable
+FIPS-CC mode: disable
+Current HA mode: standalone
+Branch point: 1575
+Release Version Information: GA
+FortiOS x86-64: Yes
+System time: Sun Jan 7 10:56:23 2024
+Last reboot reason: warm reboot

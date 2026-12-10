@@ -1,0 +1,8 @@
+SOURCE: https://community.fortinet.com/fortigate-3/technical-tip-fortigate-routing-debug-commands-177121 | TIER: kb | VERSION: unspecified | CHECKED80: no
+config router static
+    edit 1
+        set dst 0.0.0.0 0.0.0.0
+        set gateway 10.9.15.254
+        set device "port1"
+    next
+end

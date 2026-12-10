@@ -1,0 +1,12 @@
+{
+  "name": "fortigate-troubleshooting-lab",
+  "private": true,
+  "description": "Offline FortiOS troubleshooting simulator. Dev dependencies are for browser tests only; the app has no runtime dependencies.",
+  "scripts": {
+    "test": "node tests/run-all.cjs",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}

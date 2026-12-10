@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Lab: UI mockup</title>
+<!-- Throwaway mockup for design feedback (docs/superpowers/specs/2026-12-10-network-lab-ui-design.md).
+     All device output below is invented placeholder text, not real device output. -->
+<link rel="stylesheet" href="../../styles.css">
+<style>
+  body { margin: 0; overflow: hidden; }
+  .nl { display: grid; grid-template-rows: 28px 52px minmax(0, 1fr) auto; height: 100vh; }
+  .nl-note { background: var(--warn-tint); color: var(--warn); font-size: 12px; display: flex; align-items: center; justify-content: center; }
+  .nl-head { display: flex; align-items: center; gap: 14px; padding: 0 16px; background: var(--navy); color: #fff; }
+  .nl-head h1 { font-size: 15px; margin: 0; flex: 1; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nl button { cursor: pointer; font: inherit; font-size: 13px; border: 1px solid var(--control-border); background: var(--surface); color: var(--text); border-radius: var(--r-control); padding: 5px 12px; }
+  .nl button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .nl button[aria-pressed="true"] { background: var(--marked); border-color: var(--accent); color: var(--accent); }
+  .nl :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .nl select, .nl input[type="text"] { font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid var(--control-border); border-radius: var(--r-control); background: var(--surface); color: var(--text); min-width: 0; }
+  .nl-body { display: grid; grid-template-columns: 320px minmax(0, 1fr); min-height: 0; }
+  .nl-side { border-right: 1px solid var(--divider); background: var(--surface); display: flex; flex-direction: column; min-height: 0; }
+  .nl-sidetabs { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--divider); }
+  .nl-pane { overflow: auto; padding: 12px; flex: 1; font-size: 13px; line-height: 1.55; }
+  .q { border: 1px solid var(--divider); border-radius: var(--r-panel); padding: 10px 12px; margin-bottom: 10px; }
+  .q p { margin: 0 0 8px; font-weight: 500; }
+  .q label { display: block; }
+  .q .row { display: flex; gap: 6px; }
+  .q .row input { flex: 1; }
+  .result { margin-top: 6px; font-weight: 500; }
+  .ok { color: var(--success); } .bad { color: var(--danger); }
+  .ev { border-top: 1px solid var(--divider); padding: 10px 12px; max-height: 30%; overflow: auto; font-size: 12px; }
+  .ev li { display: flex; gap: 6px; margin: 4px 0; }
+  .ev code { flex: 1; word-break: break-all; font-family: var(--font-mono); }
+  .ev ul { list-style: none; padding: 0; margin: 6px 0 0; }
+  .nl-main { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+  .topo { background: var(--surface); border-bottom: 1px solid var(--divider); position: relative; height: 270px; flex: none; }
+  .topo[hidden] { display: none; }
+  .topo svg { width: 100%; height: 100%; }
+  .link { stroke: var(--control-border); stroke-width: 2; }
+  .link.trunk { stroke-width: 5; }
+  .node { cursor: pointer; }
+  .node .shape { fill: var(--raised); stroke: var(--navy); stroke-width: 1.5; }
+  .node:hover .shape { fill: var(--marked); }
+  .node.active .shape { fill: var(--marked); stroke: var(--accent); stroke-width: 3; }
+  .node:focus-visible .shape { stroke: var(--accent); stroke-width: 3; stroke-dasharray: 4 2; }
+  .node text { font-size: 12px; fill: var(--text); text-anchor: middle; font-weight: 500; paint-order: stroke; stroke: var(--surface); stroke-width: 5px; }
+  .node .glyph { fill: none; stroke: var(--navy); stroke-width: 1.5; }
+  .tip { position: absolute; left: 12px; bottom: 8px; background: var(--raised); border-radius: var(--r-control); padding: 4px 10px; font-size: 12px; font-family: var(--font-mono); }
+  .tabs { display: flex; align-items: center; gap: 4px; padding: 6px 10px; background: var(--raised); flex-wrap: wrap; }
+  .tabs [aria-selected="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .tabs .spacer { flex: 1; }
+  .console { flex: 1; min-height: 0; display: flex; flex-direction: column; --term-bg: #000; --term-fg: #d0d0d0; --term-font: Consolas, "Cascadia Mono", "Lucida Console", monospace; }
+  .console[data-os="ios"] { --term-fg: #e6e6e6; --term-font: "Courier New", Courier, monospace; }
+  .console[data-os="fos"] { --term-fg: #e6e6e6; }
+  .console[data-os="win"] { --term-bg: #0c0c0c; --term-fg: #cccccc; }
+  .console[data-os="linux"] { --term-bg: #300a24; --term-fg: #eeeeec; --term-font: "Ubuntu Mono", "DejaVu Sans Mono", Consolas, monospace; }
+  .titlebar { display: flex; align-items: center; gap: 8px; padding: 4px 10px; background: #2b2b2b; color: #ddd; font: 12px "Segoe UI", system-ui, sans-serif; }
+  .titlebar span:first-child { flex: 1; }
+  .titlebar i { font-style: normal; width: 22px; text-align: center; color: #999; }
+  .console .out { flex: 1; overflow: auto; background: var(--term-bg); color: var(--term-fg); font: 14px/1.3 var(--term-font); padding: 6px 8px; cursor: text; }
+  .console .line, .console .cmd { white-space: pre-wrap; min-height: 1.3em; word-break: break-all; }
+  .console .line.out-line { cursor: pointer; }
+  .console .line.out-line:hover { background: rgba(255, 255, 255, .08); }
+  .console .line.marked { background: rgba(80, 140, 255, .35); }
+  .console .user { color: #8ae234; font-weight: 700; } .console .path { color: #729fcf; font-weight: 700; }
+  .prompt { display: flex; font: inherit; }
+  .prompt span { white-space: pre; }
+  .nl .prompt input { flex: 1; min-width: 0; background: transparent; border: 0; padding: 0; border-radius: 0; color: inherit; font: inherit; caret-color: var(--term-fg); outline: none; }
+  .nl-diag { display: flex; gap: 10px; align-items: center; padding: 10px 16px; border-top: 1px solid var(--divider); background: var(--surface); font-size: 13px; }
+  .nl-diag input { flex: 1; }
+  .modal { position: fixed; inset: 0; background: rgba(13, 17, 23, .55); display: grid; place-items: center; z-index: var(--z-dialog); }
+  .modal[hidden] { display: none; }
+  .modal > div { background: var(--surface); border-radius: var(--r-panel); padding: 20px 24px; width: 420px; font-size: 14px; }
+  @media (max-width: 1200px) { .nl-body { grid-template-columns: 280px minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="nl">
+  <div class="nl-note">UI mockup for feedback. Device output is invented placeholder text. Try: open PC-HR, run ipconfig, then CORE-SW1.</div>
+  <header class="nl-head">
+    <h1>E04 &middot; HR PCs get no address; static addresses work</h1>
+    <span role="group" aria-label="Mode" id="modes">
+      <button aria-pressed="true">Guided</button> <button aria-pressed="false">Solo</button> <button aria-pressed="false">Exam</button>
+    </span>
+    <span aria-label="Elapsed time" id="clock">00:00</span>
+    <button id="reset">Reset network</button>
+    <button class="primary" id="check">Check fix</button>
+  </header>
+
+  <div class="nl-body">
+    <aside class="nl-side">
+      <div class="nl-sidetabs">
+        <button id="tabTicket" aria-pressed="false">Ticket</button>
+        <button id="tabQuestions" aria-pressed="true">Questions</button>
+      </div>
+      <div class="nl-pane" id="ticket" hidden>
+        <p><b>Reported 08:55.</b> "Since this morning nobody in HR can connect. Finance is fine."</p>
+        <p>An HR user who types an address by hand can work.</p>
+        <p><b>Topology T1:</b> headquarters campus.<br>Finance VLAN 10, HR VLAN 20, Servers VLAN 50.<br>DC01 provides AD, DNS and DHCP.</p>
+      </div>
+      <div class="nl-pane" id="questions"></div>
+      <div class="ev"><b>Evidence (<span id="evCount">0</span>)</b><ul id="evidence"></ul><div class="hint" id="evEmpty">Click an output line to keep it.</div></div>
+    </aside>
+
+    <main class="nl-main">
+      <section class="topo" id="topo" aria-label="Network topology"><svg viewBox="0 0 900 270" id="map"></svg><div class="tip" id="tip">Click a device to open its CLI</div></section>
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div class="console" id="console">
+        <div class="titlebar"><span id="title"></span><i aria-hidden="true">&#8211;</i><i aria-hidden="true">&#9633;</i><i aria-hidden="true">&#10005;</i></div>
+        <div class="out" id="out" role="log" aria-live="polite"><form class="prompt" id="form" autocomplete="off"><span id="ps"></span><input id="cmd" aria-label="CLI command" spellcheck="false" autocapitalize="off"></form></div>
+      </div>
+    </main>
+  </div>
+
+  <footer class="nl-diag">
+    <b>My diagnosis</b>
+    <label>Device <select id="dDev"><option value="">Choose</option></select></label>
+    <label>Category <select id="dCat"><option value="">Choose</option><option>VLAN / trunk</option><option>DHCP</option><option>DNS</option><option>Routing</option><option>Firewall policy</option></select></label>
+    <input type="text" id="dWhy" aria-label="Explanation" placeholder="Explain the fault in one sentence">
+    <button class="primary" id="confirm">Confirm diagnosis</button>
+  </footer>
+</div>
+
+<div class="modal" id="modal" hidden><div role="dialog" aria-modal="true" aria-labelledby="mTitle"><h2 id="mTitle" style="margin-top:0;font-size:16px"></h2><div id="mBody"></div><p style="text-align:right"><button id="mClose">Close</button></p></div></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const DEVICES = {
+  'ISP':      { kind: 'cloud',  x: 70,  y: 45 },
+  'RTR-EDGE': { kind: 'router', x: 210, y: 45,  os: 'ios', ip: 'Gi0/0 198.51.100.2 | Gi0/1 10.1.253.1' },
+  'FGT-HQ':   { kind: 'fw',     x: 370, y: 45,  os: 'fos', ip: 'port1 10.1.253.2 | port2 10.1.254.1' },
+  'CORE-SW1': { kind: 'switch', x: 530, y: 45,  os: 'ios', ip: 'Vlan10 10.1.10.2 | Vlan20 10.1.20.2' },
+  'CORE-SW2': { kind: 'switch', x: 720, y: 45,  os: 'ios', ip: 'Vlan10 10.1.10.3 | Vlan20 10.1.20.3' },
+  'ACC-SW1':  { kind: 'switch', x: 330, y: 140, os: 'ios', ip: 'management 10.1.99.11' },
+  'ACC-SW2':  { kind: 'switch', x: 570, y: 140, os: 'ios', ip: 'management 10.1.99.12' },
+  'DC01':     { kind: 'server', x: 760, y: 140, os: 'win', ip: '10.1.50.10' },
+  'PC-FIN':   { kind: 'pc',     x: 330, y: 225, os: 'win', ip: 'DHCP, VLAN 10' },
+  'PC-HR':    { kind: 'pc',     x: 570, y: 225, os: 'win', ip: 'DHCP, VLAN 20' },
+  'LOG01':    { kind: 'server', x: 855, y: 140, os: 'linux', ip: '10.1.50.20' }
+};
+const LINKS = [['ISP','RTR-EDGE'],['RTR-EDGE','FGT-HQ'],['FGT-HQ','CORE-SW1'],['CORE-SW1','CORE-SW2',1],['CORE-SW1','ACC-SW1'],['CORE-SW1','ACC-SW2'],['CORE-SW2','ACC-SW2'],['ACC-SW1','PC-FIN'],['ACC-SW2','PC-HR'],['CORE-SW2','DC01'],['CORE-SW2','LOG01']];
+const GLYPH = {
+  router: '<circle class="shape" r="22"/><path class="glyph" d="M-12 0h24M0-12v24M8-4l4 4-4 4M-8-4l-4 4 4 4"/>',
+  fw:     '<rect class="shape" x="-24" y="-19" width="48" height="38"/><path class="glyph" d="M-24-6h48M-24 6h48M-8-19v13M8-6v12M-8 6v13"/>',
+  switch: '<rect class="shape" x="-28" y="-15" width="56" height="30" rx="5"/><path class="glyph" d="M-16-4h30l-5-4M16 5h-30l5 4"/>',
+  server: '<rect class="shape" x="-15" y="-22" width="30" height="44" rx="3"/><path class="glyph" d="M-9-12h18M-9-4h18M-9 4h18"/>',
+  pc:     '<rect class="shape" x="-22" y="-18" width="44" height="30" rx="3"/><path class="glyph" d="M-10 18h20M0 12v6"/>',
+  cloud:  '<ellipse class="shape" rx="30" ry="19"/>'
+};
+
+let state;
+const fresh = () => ({ open: ['PC-HR'], active: 'PC-HR', logs: {}, hist: {}, mode: {}, unread: new Set(), cleared: new Set(), helper: false });
+
+const ios = (name) => state.mode[name] || '';
+const promptFor = (name) => {
+  const os = DEVICES[name].os;
+  if (os === 'win') return 'C:\\Users\\admin>';
+  if (os === 'linux') return 'admin@' + name.toLowerCase() + ':~$ ';
+  if (os === 'fos') return name + ' # ';
+  return name + ios(name) + '#';
+};
+const paintPrompt = (node, name, prompt) => {
+  if (DEVICES[name].os !== 'linux') { node.textContent = prompt; return node; }
+  const [user] = prompt.split(':');
+  node.textContent = '';
+  node.append(el('span', 'user', user), ':', el('span', 'path', '~'), '$ ');
+  return node;
+};
+const TITLES = {
+  ios: (n) => n + ' - SSH - 80x24', fos: (n) => n + ' - SSH - 80x24',
+  win: (n) => 'Command Prompt (' + n + ')', linux: (n) => 'admin@' + n.toLowerCase() + ': ~'
+};
+const BANNERS = {
+  ios: () => ['', 'User Access Verification', '', 'Username: admin', 'Password:', ''],
+  fos: (n) => ['', n + ' login: admin', 'Password:', 'Welcome!', ''],
+  win: () => ['Microsoft Windows [Version 10.0.22631]', '(c) Microsoft Corporation. All rights reserved.', ''],
+  linux: () => ['Welcome to Ubuntu 22.04 LTS', '', 'Last login: Thu Dec 10 08:50:11 2026 from 10.1.99.5']
+};
+
+const COMMANDS = {
+  'PC-HR': {
+    'ipconfig': () => ['Ethernet adapter Ethernet0:', state.helper ? '   IPv4 Address. . . : 10.1.20.51' : '   Autoconfiguration IPv4 Address. . : 169.254.31.7', '   Subnet Mask . . . : ' + (state.helper ? '255.255.255.0' : '255.255.0.0'), '   Default Gateway . : ' + (state.helper ? '10.1.20.1' : '')],
+    'ipconfig /renew': () => state.helper ? ['   IPv4 Address. . . : 10.1.20.51'] : ['An error occurred while renewing interface Ethernet0 :', 'unable to contact your DHCP server. Request has timed out.']
+  },
+  'PC-FIN': { 'ipconfig': () => ['   IPv4 Address. . . : 10.1.10.51', '   Default Gateway . : 10.1.10.1'] },
+  'ACC-SW2': {
+    'show vlan brief': () => ['VLAN Name        Status    Ports', '20   HR          active    Gi0/5, Gi0/6'],
+    'show interfaces trunk': () => ['Port        Vlans allowed on trunk', 'Gi0/23      10,20,50,99', 'Gi0/24      10,20,50,99']
+  },
+  'CORE-SW1': {
+    'show ip interface brief': () => ['Interface     IP-Address      Status   Protocol', 'Vlan10        10.1.10.2       up       up', 'Vlan20        10.1.20.2       up       up'],
+    'show running-config interface vlan 10': () => ['interface Vlan10', ' ip address 10.1.10.2 255.255.255.0', ' ip helper-address 10.1.50.10'],
+    'show running-config interface vlan 20': () => ['interface Vlan20', ' ip address 10.1.20.2 255.255.255.0'].concat(state.helper ? [' ip helper-address 10.1.50.10'] : [])
+  },
+  'DC01': { 'get-dhcpserverv4scopestatistics': () => ['ScopeId      Free  InUse', '10.1.10.0    148   52', '10.1.20.0    200   0'] },
+  'FGT-HQ': { 'get system status': () => ['Version: FortiGate-VM64 v8.0.0 (placeholder)', 'Hostname: FGT-HQ'] },
+  'RTR-EDGE': { 'show ip interface brief': () => ['GigabitEthernet0/0   198.51.100.2   up   up', 'GigabitEthernet0/1   10.1.253.1     up   up'] },
+  'LOG01': { 'ip addr': () => ['2: eth0: <BROADCAST,MULTICAST,UP>', '    inet 10.1.50.20/24'] }
+};
+
+function run(name, raw) {
+  const cmd = raw.trim().toLowerCase().replace(/\s+/g, ' ');
+  const known = Object.keys(COMMANDS[name] || {});
+  if (name === 'CORE-SW1') {
+    if (cmd === 'configure terminal') { state.mode[name] = '(config)'; return []; }
+    if (cmd === 'interface vlan 20' && ios(name)) { state.mode[name] = '(config-if)'; return []; }
+    if (cmd === 'ip helper-address 10.1.50.10' && ios(name) === '(config-if)') { state.helper = true; return []; }
+    if (cmd === 'end') { state.mode[name] = ''; return []; }
+  }
+  if (cmd === '?' || cmd === '/?') return known.concat(name === 'CORE-SW1' ? ['configure terminal'] : []).map((c) => '  ' + c);
+  if (known.includes(cmd)) return COMMANDS[name][cmd]();
+  const os = DEVICES[name].os;
+  const word = raw.trim().split(' ')[0];
+  if (os === 'win') return ["'" + word + "' is not recognized as an internal or external command,", 'operable program or batch file.', ''];
+  if (os === 'linux') return [word + ': command not found'];
+  if (os === 'fos') return ["command parse error before '" + word + "'", 'Command fail. Return code -61'];
+  return [' '.repeat(promptFor(name).length) + '^', "% Invalid input detected at '^' marker.", ''];
+}
+
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+
+function openDevice(name) {
+  if (!DEVICES[name].os) return;
+  if (!state.open.includes(name)) state.open.push(name);
+  state.active = name;
+  state.unread.delete(name);
+  render();
+  $('cmd').focus();
+}
+
+function drawMap() {
+  const parts = LINKS.map(([a, b, thick]) => `<line class="link${thick ? ' trunk' : ''}" x1="${DEVICES[a].x}" y1="${DEVICES[a].y}" x2="${DEVICES[b].x}" y2="${DEVICES[b].y}"/>`);
+  for (const [name, d] of Object.entries(DEVICES)) {
+    parts.push(`<g class="node${name === state.active ? ' active' : ''}" data-name="${name}" transform="translate(${d.x},${d.y})" ${d.os ? 'tabindex="0" role="button" aria-label="Open CLI of ' + name + '"' : ''}>${GLYPH[d.kind]}<text y="38">${name}</text></g>`);
+  }
+  $('map').innerHTML = parts.join('');
+  $('map').querySelectorAll('.node').forEach((g) => {
+    const name = g.dataset.name;
+    const show = () => { $('tip').textContent = DEVICES[name].ip ? name + ': ' + DEVICES[name].ip : name; };
+    g.onclick = () => openDevice(name);
+    g.onmouseenter = show;
+    g.onfocus = show;
+    g.onkeydown = (e) => { if (e.key === 'Enter') openDevice(name); };
+  });
+}
+
+function render() {
+  drawMap();
+  const tabs = $('tabs');
+  tabs.textContent = '';
+  state.open.forEach((name, i) => {
+    const b = el('button', '', name + (ios(name) ? ' *' : '') + (state.unread.has(name) ? ' •' : ''));
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', String(name === state.active));
+    b.title = 'Alt+' + (i + 1);
+    b.onclick = () => openDevice(name);
+    tabs.append(b);
+  });
+  tabs.append(el('span', 'spacer'));
+  const toggle = el('button', '', $('topo').hidden ? 'Show topology (Alt+T)' : 'Hide topology (Alt+T)');
+  toggle.onclick = toggleMap;
+  tabs.append(toggle);
+
+  const name = state.active;
+  const os = DEVICES[name].os;
+  $('console').dataset.os = os;
+  $('title').textContent = TITLES[os](name);
+  out.textContent = '';
+  if (!state.cleared.has(name)) BANNERS[os](name).forEach((text) => out.append(el('div', 'line', text)));
+  (state.logs[name] || []).forEach((entry) => {
+    const typed = el('div', 'cmd');
+    typed.append(paintPrompt(el('span'), name, entry.prompt), entry.cmd);
+    out.append(typed);
+    entry.lines.forEach((text) => {
+      const line = el('div', 'line' + (text.trim() ? ' out-line' : ''), text);
+      const key = name + '|' + text;
+      line.classList.toggle('marked', evidence.has(key));
+      if (text.trim()) line.onclick = () => { if (String(getSelection())) return; evidence.has(key) ? evidence.delete(key) : evidence.set(key, [name, text]); render(); };
+      out.append(line);
+    });
+  });
+  paintPrompt($ps, name, promptFor(name));
+  out.append(form);
+  out.scrollTop = out.scrollHeight;
+
+  $('evidence').textContent = '';
+  evidence.forEach(([dev, text], key) => {
+    const li = el('li');
+    const drop = el('button', '', 'x');
+    drop.setAttribute('aria-label', 'Remove evidence');
+    drop.onclick = () => { evidence.delete(key); render(); };
+    li.append(el('b', '', dev), el('code', '', text.trim()), drop);
+    $('evidence').append(li);
+  });
+  $('evCount').textContent = evidence.size;
+  $('evEmpty').hidden = evidence.size > 0;
+}
+
+const evidence = new Map();
+// Held as references because render() detaches the input line while it rebuilds the scrollback.
+const out = $('out');
+const form = $('form');
+const $ps = $('ps');
+const input = $('cmd');
+
+const QUESTIONS = [
+  { q: 'What address does PC-HR have now?', type: 'text', answer: '169.254.31.7' },
+  { q: 'Which device should relay the DHCP request?', type: 'choice', options: ['ACC-SW2', 'CORE-SW1', 'FGT-HQ'], answer: 'CORE-SW1' },
+  { q: 'How many addresses are in use in the HR scope?', type: 'text', answer: '0' }
+];
+const answers = [];
+
+function drawQuestions() {
+  const box = $('questions');
+  box.textContent = '';
+  const guided = $('modes').querySelector('[aria-pressed="true"]').textContent === 'Guided';
+  QUESTIONS.forEach((item, i) => {
+    const card = el('div', 'q');
+    card.append(el('p', '', (i + 1) + '. ' + item.q));
+    const result = el('div', 'result');
+    const send = (value) => {
+      answers[i] = value;
+      const right = value.trim() === item.answer;
+      result.className = 'result ' + (guided ? (right ? 'ok' : 'bad') : '');
+      result.textContent = guided ? (right ? 'Correct' : 'Not correct. Look again.') : 'Saved. Checked at the end.';
+    };
+    if (item.type === 'text') {
+      const row = el('form', 'row');
+      const input = el('input');
+      input.type = 'text';
+      input.setAttribute('aria-label', item.q);
+      row.append(input, el('button', '', 'Answer'));
+      row.onsubmit = (e) => { e.preventDefault(); send(input.value); };
+      card.append(row);
+    } else {
+      item.options.forEach((option) => {
+        const label = el('label');
+        const radio = el('input');
+        radio.type = 'radio';
+        radio.name = 'q' + i;
+        radio.onchange = () => send(option);
+        label.append(radio, ' ' + option);
+        card.append(label);
+      });
+    }
+    card.append(result);
+    box.append(card);
+  });
+}
+
+function dialog(title, lines) {
+  $('mTitle').textContent = title;
+  $('mBody').textContent = '';
+  lines.forEach(([text, cls]) => $('mBody').append(el('div', cls, text)));
+  $('modal').hidden = false;
+  $('mClose').focus();
+}
+
+function toggleMap() { $('topo').hidden = !$('topo').hidden; render(); }
+
+const log = (name, cmd, lines) => (state.logs[name] = state.logs[name] || []).push({ prompt: promptFor(name), cmd, lines });
+form.onsubmit = (e) => {
+  e.preventDefault();
+  const raw = input.value;
+  const name = state.active;
+  input.value = '';
+  if (/^(clear|cls)$/i.test(raw.trim())) {
+    state.logs[name] = [];
+    state.cleared.add(name);
+  } else {
+    if (raw.trim()) (state.hist[name] = state.hist[name] || []).push(raw);
+    const entry = { prompt: promptFor(name), cmd: raw };
+    entry.lines = raw.trim() ? run(name, raw) : [];
+    (state.logs[name] = state.logs[name] || []).push(entry);
+  }
+  state.cursor = 0;
+  render();
+  input.focus();
+};
+input.onkeydown = (e) => {
+  const name = state.active;
+  const os = DEVICES[name].os;
+  const hist = state.hist[name] || [];
+  if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && hist.length) {
+    e.preventDefault();
+    state.cursor = Math.min(hist.length, Math.max(0, (state.cursor || 0) + (e.key === 'ArrowUp' ? 1 : -1)));
+    input.value = state.cursor ? hist[hist.length - state.cursor] : '';
+  }
+  // FortiOS and IOS answer ? at once and keep what was typed.
+  if (e.key === '?' && (os === 'ios' || os === 'fos')) {
+    e.preventDefault();
+    const typed = input.value;
+    log(name, typed + '?', run(name, '?').filter((l) => l.trim().startsWith(typed.toLowerCase())));
+    render();
+    input.value = typed;
+    input.focus();
+  }
+  if (e.ctrlKey && e.key === 'c' && input.selectionStart === input.selectionEnd && !String(getSelection())) {
+    e.preventDefault();
+    log(name, input.value + '^C', []);
+    input.value = '';
+    render();
+    input.focus();
+  }
+  if (e.key === 'Tab' && !e.shiftKey && input.value) {
+    e.preventDefault();
+    const match = Object.keys(COMMANDS[name] || {}).find((c) => c.startsWith(input.value.toLowerCase()));
+    if (match) input.value = match;
+  }
+};
+out.onclick = () => { if (!String(getSelection())) input.focus(); };
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') $('modal').hidden = true;
+  if (!e.altKey) return;
+  if (e.key.toLowerCase() === 't') { e.preventDefault(); toggleMap(); }
+  const n = Number(e.key);
+  if (n && state.open[n - 1]) { e.preventDefault(); openDevice(state.open[n - 1]); }
+});
+
+$('modes').querySelectorAll('button').forEach((b) => {
+  b.onclick = () => { $('modes').querySelectorAll('button').forEach((o) => o.setAttribute('aria-pressed', String(o === b))); drawQuestions(); };
+});
+const side = (showTicket) => {
+  $('ticket').hidden = !showTicket;
+  $('questions').hidden = showTicket;
+  $('tabTicket').setAttribute('aria-pressed', String(showTicket));
+  $('tabQuestions').setAttribute('aria-pressed', String(!showTicket));
+};
+$('tabTicket').onclick = () => side(true);
+$('tabQuestions').onclick = () => side(false);
+$('check').onclick = () => dialog('Check fix', [
+  [(state.helper ? 'PASS' : 'FAIL') + '  PC-HR receives an address from DHCP', state.helper ? 'ok' : 'bad'],
+  ['PASS  PC-FIN still receives an address', 'ok'],
+  [(state.helper ? 'PASS' : 'FAIL') + '  PC-HR reaches DC01', state.helper ? 'ok' : 'bad']
+]);
+$('confirm').onclick = () => {
+  if (!$('dDev').value || !$('dCat').value || !evidence.size) return dialog('Diagnosis not ready', [['Choose a device and a category, and keep at least one evidence line.']]);
+  const right = $('dDev').value === 'CORE-SW1' && $('dCat').value === 'DHCP';
+  dialog(right ? 'Correct diagnosis' : 'Not the root cause', right
+    ? [['The Vlan20 interface on CORE-SW1 has no ip helper-address.'], ['Fix it, then use Check fix.']]
+    : [['Attempt 1 of 3. Keep investigating.']]);
+};
+$('mClose').onclick = () => { $('modal').hidden = true; };
+$('reset').onclick = () => { state = fresh(); evidence.clear(); drawQuestions(); render(); };
+
+Object.entries(DEVICES).filter(([, d]) => d.os).forEach(([name]) => $('dDev').append(el('option', '', name)));
+let seconds = 0;
+setInterval(() => { seconds += 1; $('clock').textContent = String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0'); }, 1000);
+state = fresh();
+if (innerWidth < 1200) $('topo').hidden = true;
+drawQuestions();
+render();
+</script>
+</body>
+</html>

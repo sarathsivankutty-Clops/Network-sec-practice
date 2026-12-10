@@ -1,0 +1,38 @@
+SOURCE: https://firewallmonk.wordpress.com/2020/04/05/fortigate-cli-information-collection/ | TIER: adapted | VERSION: 6.0.3 | CHECKED80: no
+Name: port1
+Driver: virtio_net
+Version: 1.0.0
+FW version:
+Bus: 0000:00:03.0
+Hwaddr: 50:00:00:14:00:00
+Permanent Hwaddr:50:00:00:14:00:00
+State: up
+Link: up
+Mtu: 1500
+Supported: 1000full 10000full
+Advertised:
+Speed: 10000full
+Auto: disabled
+Rx packets: 1144
+Rx bytes: 121566
+Rx compressed: 0
+Rx dropped: 0
+Rx errors: 0
+Rx Length err: 0
+Rx Buf overflow: 0
+Rx Crc err: 0
+Rx Frame err: 0
+Rx Fifo overrun: 0
+Rx Missed packets: 0
+Tx packets: 458
+Tx bytes: 45014
+Tx compressed: 0
+Tx dropped: 0
+Tx errors: 0
+Tx Aborted err: 0
+Tx Carrier err: 0
+Tx Fifo overrun: 0
+Tx Heartbeat err: 0
+Tx Window err: 0
+Multicasts: 0
+Collisions: 0

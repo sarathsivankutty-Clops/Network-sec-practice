@@ -1,0 +1,8 @@
+SOURCE: https://community.fortinet.com/fortigate-3/technical-tip-understanding-diagnose-netlink-interface-list-full-options-210867 | TIER: kb | VERSION: unspecified | CHECKED80: no
+if=port1 family=00 type=1 index=3 mtu=1500 link=0 master=0
+flags=up broadcast run multicast
+Qdisc=mq hw_addr=00:0c:29:fc:18:54 broadcast_addr=ff:ff:ff:ff:ff:ff
+stat: rxp=61149 txp=81109 rxb=5839308 txb=52396373 rxe=0 txe=0 rxd=0 txd=0 mc=95 collision=0 @ time=1678486883
+re: rxl=0 rxo=0 rxc=0 rxf=0 rxfi=0 rxm=0
+te: txa=0 txc=0 txfi=0 txh=0 txw=0
+misc rxc=0 txc=0

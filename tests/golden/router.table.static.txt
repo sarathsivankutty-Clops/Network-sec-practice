@@ -1,0 +1,3 @@
+SOURCE: https://community.fortinet.com/fortigate-3/technical-tip-route-preference-and-priority-99670 | TIER: kb | VERSION: unspecified | CHECKED80: no
+Routing table for VRF=0
+S* 0.0.0.0/0 [10/0] via 172.25.183.1, wan1, [1/0]

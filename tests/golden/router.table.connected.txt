@@ -1,0 +1,6 @@
+SOURCE: https://community.fortinet.com/fortigate-3/technical-tip-route-preference-and-priority-99670 | TIER: kb | VERSION: unspecified | CHECKED80: no
+Routing table for VRF=0
+C 10.80.90.0/24 is directly connected, TestSSID
+C 10.253.240.0/20 is directly connected, wqt.root
+C 169.254.1.1/32 is directly connected, Z3_Dialup
+C 172.25.183.0/24 is directly connected, wan1

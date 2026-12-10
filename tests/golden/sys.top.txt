@@ -1,0 +1,23 @@
+SOURCE: https://docs.fortinet.com/document/fortigate/7.4.0/administration-guide/232929/troubleshooting-high-cpu-usage | TIER: docs | VERSION: 7.4.0 | CHECKED80: no
+Run Time: 86 days, 0 hours and 10 minutes
+0U, 0N, 0S, 100I, 0WA, 0HI, 0SI, 0ST; 3040T, 2437F
+bcm.user 93 S < 3.1 0.4
+httpsd 18922 S 1.5 0.5
+httpsd 19150 S 0.3 0.5
+newcli 20195 R 0.1 0.1
+cmdbsvr 115 S 0.0 0.8
+pyfcgid 20107 S 0.0 0.6
+forticron 146 S 0.0 0.5
+httpsd 139 S 0.0 0.5
+cw_acd 166 S 0.0 0.5
+miglogd 136 S 0.0 0.5
+pyfcgid 20110 S 0.0 0.4
+pyfcgid 20111 S 0.0 0.4
+pyfcgid 20109 S 0.0 0.4
+httpsd 20192 S 0.0 0.4
+miglogd 174 S 0.0 0.4
+miglogd 175 S 0.0 0.4
+fgfmd 165 S 0.0 0.3
+newcli 20191 S 0.0 0.3
+initXXXXXXXXXXX 1 S 0.0 0.3
+httpsd 184 s 0.0 0.3

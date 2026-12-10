@@ -1,0 +1,7 @@
+SOURCE: https://docs.fortinet.com/document/fortigate/8.0.2/administration-guide/139692/routing-concepts | TIER: docs | VERSION: 8.0.2 | CHECKED80: yes
+Routing table for VRF=0
+Routing entry for 0.0.0.0/0
+      Known via "static", distance 1, metric 0, best
+      * 172.31.0.1, via MPLS distance 0
+      * 192.168.2.1, via port1 distance 0
+      * 192.168.122.1, via port2 distance 0

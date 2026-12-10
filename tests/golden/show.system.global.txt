@@ -1,0 +1,8 @@
+SOURCE: https://marcstech.blog/archives/fortigate-vagrant-box-vmware-fusion/ | TIER: adapted | VERSION: 6.0.2 | CHECKED80: no
+config system global
+    set admin-ssh-grace-time 3600
+    set admintimeout 60
+    set alias "FortiGate-VM64"
+    set hostname "FortiGate-VM64"
+    set timezone 04
+end

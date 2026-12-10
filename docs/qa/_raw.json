@@ -1,0 +1,3207 @@
+[
+ {
+  "id": "implicit-deny",
+  "code": "TKT-001",
+  "flags": [],
+  "battery": [
+   {
+    "c": "?",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # ?\nSynthetic\n  diagnose             Diagnostic and troubleshooting commands\n  get                  Display runtime system and routing state\n  show                 Display configuration blocks\n  execute              Run operational tools (ping, traceroute)\n  clear                Clear termi …[clipped]"
+   },
+   {
+    "c": "get system status",
+    "status": "ok",
+    "action": "get.system.status",
+    "out": "FGT-EDGE # get system status\nAdapted\nVersion: FortiGate-VM64-KVM v7.4.4,build2662,240514 (GA.F)\nSerial-Number: FGVM01LAB0000001\nLicense Status: Valid\nOperation Mode: NAT\nVirtual domain configuration: disable\nCurrent HA mode: standalone"
+   },
+   {
+    "c": "get sys stat",
+    "status": "ok",
+    "action": "get.system.status",
+    "out": "FGT-EDGE # get sys stat\nAdapted\nVersion: FortiGate-VM64-KVM v7.4.4,build2662,240514 (GA.F)\nSerial-Number: FGVM01LAB0000001\nLicense Status: Valid\nOperation Mode: NAT\nVirtual domain configuration: disable\nCurrent HA mode: standalone"
+   },
+   {
+    "c": "get system performance status",
+    "status": "ok",
+    "action": "get.system.perf",
+    "out": "FGT-EDGE # get system performance status\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get system interface",
+    "status": "ok",
+    "action": "get.system.interface",
+    "out": "FGT-EDGE # get system interface\nSynthetic\n== [ port1 ]   ip: 10.10.10.1 255.255.255.0   status: up   (LAN)\n== [ dmz ]     ip: 10.10.20.1 255.255.255.0   status: up   (DMZ)\n== [ port2 ]   ip: 172.16.50.1 255.255.255.0  status: up   (Servers)\n== [ wan1 ]    ip: 203.0.113.10 255.255.255.0 status: up    …[clipped]"
+   },
+   {
+    "c": "get system ha status",
+    "status": "ok",
+    "action": "get.system.ha",
+    "out": "FGT-EDGE # get system ha status\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show firewall policy",
+    "status": "ok",
+    "action": "show.firewall.policy",
+    "out": "FGT-EDGE # show firewall policy\nAdapted\nconfig firewall policy\n    edit 1\n        set name \"LAN-to-Internet\"\n        set srcintf \"port1\"\n        set dstintf \"wan1\"\n        set action accept\n        set srcaddr \"LAN_10.10.10.0_24\"\n        set dstaddr \"all\"\n        set service \"ALL\"\n        set nat en …[clipped]"
+   },
+   {
+    "c": "show firewall policy | grep name",
+    "status": "ok",
+    "action": "show.firewall.policy",
+    "out": "FGT-EDGE # show firewall policy | grep name\nAdapted\n        set name \"LAN-to-Internet\"\n        set name \"LAN-to-AppServers\""
+   },
+   {
+    "c": "show firewall vip",
+    "status": "ok",
+    "action": "show.firewall.vip",
+    "out": "FGT-EDGE # show firewall vip\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show system interface",
+    "status": "ok",
+    "action": "show.system.interface",
+    "out": "FGT-EDGE # show system interface\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show router static",
+    "status": "ok",
+    "action": "show.router.static",
+    "out": "FGT-EDGE # show router static\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show system global",
+    "status": "ok",
+    "action": "show.system.global",
+    "out": "FGT-EDGE # show system global\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get router info routing-table all",
+    "status": "ok",
+    "action": "router.table.all",
+    "out": "FGT-EDGE # get router info routing-table all\nAdapted\nRouting table for VRF=0\nS*      0.0.0.0/0 [10/0] via 203.0.113.1, wan1\nC       10.10.10.0/24 is directly connected, port1\nC       10.10.20.0/24 is directly connected, dmz\nC       172.16.50.0/24 is directly connected, port2\nC       203.0.113.0/24 i …[clipped]"
+   },
+   {
+    "c": "get router info routing-table database",
+    "status": "ok",
+    "action": "router.table.database",
+    "out": "FGT-EDGE # get router info routing-table database\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get router info routing-table details 8.8.8.8",
+    "status": "ok",
+    "action": "router.table.details",
+    "out": "FGT-EDGE # get router info routing-table details 8.8.8.8\nSynthetic\n(no routing-table details simulated for 8.8.8.8 in this ticket)"
+   },
+   {
+    "c": "diagnose ip arp list",
+    "status": "ok",
+    "action": "ip.arp.list",
+    "out": "FGT-EDGE # diagnose ip arp list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose ip proute match 8.8.8.8",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # diagnose ip proute match 8.8.8.8\nSynthetic\nerror: Command parse error before 'proute' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose ip address list",
+    "status": "ok",
+    "action": "ip.address.list",
+    "out": "FGT-EDGE # diagnose ip address list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose ip rtcache list",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # diagnose ip rtcache list\nSynthetic\nerror: Command parse error before 'rtcache' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose sys session list",
+    "status": "ok",
+    "action": "sys.session.list",
+    "out": "FGT-EDGE # diagnose sys session list\nAdapted\ntotal session 0"
+   },
+   {
+    "c": "diagnose sys session stat",
+    "status": "ok",
+    "action": "sys.session.stat",
+    "out": "FGT-EDGE # diagnose sys session stat\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose sys session filter src 1.1.1.1",
+    "status": "ok",
+    "action": "sys.session.filter.src",
+    "out": "FGT-EDGE # diagnose sys session filter src 1.1.1.1\nSynthetic\nSession filter set: src = 1.1.1.1"
+   },
+   {
+    "c": "diagnose sys session clear",
+    "status": "ok",
+    "action": "sys.session.clear",
+    "out": "FGT-EDGE # diagnose sys session clear\nSynthetic\nFiltered sessions cleared."
+   },
+   {
+    "c": "diagnose firewall iprope lookup 1.1.1.1 1000 2.2.2.2 80 tcp port1",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # diagnose firewall iprope lookup 1.1.1.1 1000 2.2.2.2 80 tcp port1\nSynthetic\nerror: Command parse error before 'lookup' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose firewall proute list",
+    "status": "ok",
+    "action": "firewall.proute.list",
+    "out": "FGT-EDGE # diagnose firewall proute list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose firewall ippool list",
+    "status": "ok",
+    "action": "firewall.ippool.list",
+    "out": "FGT-EDGE # diagnose firewall ippool list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose hardware sysinfo memory",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # diagnose hardware sysinfo memory\nSynthetic\nerror: Command parse error before 'memory' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose hardware sysinfo conserve",
+    "status": "ok",
+    "action": "hardware.conserve",
+    "out": "FGT-EDGE # diagnose hardware sysinfo conserve\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose sys top",
+    "status": "ok",
+    "action": "sys.top",
+    "out": "FGT-EDGE # diagnose sys top\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose sys ha status",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # diagnose sys ha status\nSynthetic\nerror: Command parse error before 'status' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose sys ha checksum show",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # diagnose sys ha checksum show\nSynthetic\nerror: Command parse error before 'show' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose netlink interface list",
+    "status": "ok",
+    "action": "netlink.interface.list",
+    "out": "FGT-EDGE # diagnose netlink interface list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose netlink device list",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # diagnose netlink device list\nSynthetic\nerror: Command parse error before 'device' (Unknown action 0)"
+   },
+   {
+    "c": "get hardware nic port1",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # get hardware nic port1\nSynthetic\nerror: Command parse error before 'hardware' (Unknown action 0)"
+   },
+   {
+    "c": "get system arp",
+    "status": "ok",
+    "action": "ip.arp.list",
+    "out": "FGT-EDGE # get system arp\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get router info ospf status",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # get router info ospf status\nSynthetic\nerror: Command parse error before 'ospf' (Unknown action 0)"
+   },
+   {
+    "c": "get router info bgp summary",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # get router info bgp summary\nSynthetic\nerror: Command parse error before 'bgp' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose vpn ike gateway list",
+    "status": "ok",
+    "action": "vpn.ike.gateway.list",
+    "out": "FGT-EDGE # diagnose vpn ike gateway list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose vpn tunnel list",
+    "status": "ok",
+    "action": "vpn.tunnel.list",
+    "out": "FGT-EDGE # diagnose vpn tunnel list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get vpn ipsec tunnel summary",
+    "status": "ok",
+    "action": "vpn.ipsec.summary",
+    "out": "FGT-EDGE # get vpn ipsec tunnel summary\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose test application ike 1",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # diagnose test application ike 1\nSynthetic\nerror: Command parse error before 'application' (Unknown action 0)"
+   },
+   {
+    "c": "execute ping 8.8.8.8",
+    "status": "ok",
+    "action": "exec.ping",
+    "out": "FGT-EDGE # execute ping 8.8.8.8\nSynthetic\n(ping to 8.8.8.8 is not simulated in this ticket)"
+   },
+   {
+    "c": "execute traceroute 8.8.8.8",
+    "status": "ok",
+    "action": "exec.traceroute",
+    "out": "FGT-EDGE # execute traceroute 8.8.8.8\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "execute log display",
+    "status": "ok",
+    "action": "exec.log.display",
+    "out": "FGT-EDGE # execute log display\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "execute tac report",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # execute tac report\nSynthetic\nerror: Command parse error before 'tac' (Unknown action 0)"
+   },
+   {
+    "c": "execute ha manage 0",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # execute ha manage 0\nSynthetic\nerror: Command parse error before 'ha' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose sniffer packet any \"icmp\" 4 3",
+    "status": "ok",
+    "action": "sniffer.packet",
+    "out": "FGT-EDGE # diagnose sniffer packet any \"icmp\" 4 3\nSynthetic\ninterfaces=[any]\nfilters=[icmp]\nSniffer armed. Click \"Generate traffic\" to capture packets, or press Ctrl+C to stop."
+   },
+   {
+    "c": "diagnose debug application ike -1",
+    "status": "ok",
+    "action": "debug.app.ike",
+    "out": "FGT-EDGE # diagnose debug application ike -1\nSynthetic\nIKE daemon debug armed (level -1). Run 'diagnose debug enable' and generate VPN traffic."
+   },
+   {
+    "c": "diagnose debug console timestamp enable",
+    "status": "ok",
+    "action": "debug.console.timestamp.enable",
+    "out": "FGT-EDGE # diagnose debug console timestamp enable\nSynthetic\nConsole timestamps enabled."
+   },
+   {
+    "c": "diagnose debug flow show iprope enable",
+    "status": "ok",
+    "action": "debug.flow.show.iprope.enable",
+    "out": "FGT-EDGE # diagnose debug flow show iprope enable\nSynthetic\nShow iprope enabled."
+   },
+   {
+    "c": "diagnose debug flow filter clear",
+    "status": "ok",
+    "action": "debug.flow.filter.clear",
+    "out": "FGT-EDGE # diagnose debug flow filter clear\nSynthetic\nFlow filter cleared."
+   },
+   {
+    "c": "diagnose debug flow filter proto 6",
+    "status": "ok",
+    "action": "debug.flow.filter.proto",
+    "out": "FGT-EDGE # diagnose debug flow filter proto 6\nSynthetic\nFlow filter set: proto = 6"
+   },
+   {
+    "c": "diagnose debug flow filter dport 443",
+    "status": "ok",
+    "action": "debug.flow.filter.dport",
+    "out": "FGT-EDGE # diagnose debug flow filter dport 443\nSynthetic\nFlow filter set: dport = 443"
+   },
+   {
+    "c": "diagnose debug info",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # diagnose debug info\nSynthetic\nerror: Command parse error before 'info' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose debug reset",
+    "status": "ok",
+    "action": "debug.reset",
+    "out": "FGT-EDGE # diagnose debug reset\nSynthetic\nAll active debug flags stopped and reset."
+   },
+   {
+    "c": "config system interface",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # config system interface\nSynthetic\nerror: Command parse error before 'config' (Unknown action 0)"
+   },
+   {
+    "c": "exit",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # exit\nSynthetic\nerror: Command parse error before 'exit' (Unknown action 0)"
+   },
+   {
+    "c": "clear",
+    "status": "ok",
+    "action": "util.clear",
+    "out": ""
+   },
+   {
+    "c": "history",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # history\nSynthetic\nerror: Command parse error before 'history' (Unknown action 0)"
+   },
+   {
+    "c": "foobar",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # foobar\nSynthetic\nerror: Command parse error before 'foobar' (Unknown action 0)"
+   },
+   {
+    "c": "get",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-EDGE # get\nSynthetic\nerror: Incomplete command after 'get'. Expected: system | router | vpn"
+   },
+   {
+    "c": "show",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-EDGE # show\nSynthetic\nerror: Incomplete command after 'show'. Expected: firewall | router | system | user | webfilter | vpn"
+   },
+   {
+    "c": "diagnose",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-EDGE # diagnose\nSynthetic\nerror: Incomplete command after 'diagnose'. Expected: debug | sniffer | sys | vpn | ip | firewall | netlink | test | hardware"
+   },
+   {
+    "c": "execute",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-EDGE # execute\nSynthetic\nerror: Incomplete command after 'execute'. Expected: log | ping | traceroute"
+   },
+   {
+    "c": "get system status | grep Version",
+    "status": "ok",
+    "action": "get.system.status",
+    "out": "FGT-EDGE # get system status | grep Version\nAdapted\nVersion: FortiGate-VM64-KVM v7.4.4,build2662,240514 (GA.F)"
+   },
+   {
+    "c": "get system status | grep nomatchxyz",
+    "status": "ok",
+    "action": "get.system.status",
+    "out": "FGT-EDGE # get system status | grep nomatchxyz\nAdapted\n(no lines matched grep filter)"
+   },
+   {
+    "c": "show firewall policy 999",
+    "status": "ok",
+    "action": "show.firewall.policy",
+    "out": "FGT-EDGE # show firewall policy 999\nSynthetic\n(no firewall policy 999 simulated in this ticket)"
+   },
+   {
+    "c": "get router info routing-table details notanip",
+    "status": "invalid-arg",
+    "action": "",
+    "out": "FGT-EDGE # get router info routing-table details notanip\nSynthetic\nerror: Invalid IPv4 address 'notanip'. Expected format like 10.10.1.50."
+   },
+   {
+    "c": "diagnose sys session list 9.9.9.9",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # diagnose sys session list 9.9.9.9\nSynthetic\nerror: Command parse error before '9.9.9.9' (Unknown action 0)"
+   },
+   {
+    "c": "execute ping",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-EDGE # execute ping\nSynthetic\nerror: Incomplete command after 'execute ping'. Expected: <target> (IP address or FQDN)"
+   },
+   {
+    "c": "execute ping 999.1.1.1",
+    "status": "ok",
+    "action": "exec.ping",
+    "out": "FGT-EDGE # execute ping 999.1.1.1\nSynthetic\n(ping to 999.1.1.1 is not simulated in this ticket)"
+   },
+   {
+    "c": "diagnose debug flow trace start 0",
+    "status": "ok",
+    "action": "debug.flow.trace.start",
+    "out": "FGT-EDGE # diagnose debug flow trace start 0\nSynthetic\nFlow trace armed for next 10 matching packet(s)."
+   },
+   {
+    "c": "diagnose sniffer packet nosuchif \"icmp\" 4 3",
+    "status": "ok",
+    "action": "sniffer.packet",
+    "out": "FGT-EDGE # diagnose sniffer packet nosuchif \"icmp\" 4 3\nSynthetic\ninterfaces=[nosuchif]\nfilters=[icmp]\nSniffer armed. Click \"Generate traffic\" to capture packets, or press Ctrl+C to stop."
+   }
+  ]
+ },
+ {
+  "id": "rpf",
+  "code": "TKT-002",
+  "flags": [],
+  "battery": [
+   {
+    "c": "?",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-CORE # ?\nSynthetic\n  diagnose             Diagnostic and troubleshooting commands\n  get                  Display runtime system and routing state\n  show                 Display configuration blocks\n  execute              Run operational tools (ping, traceroute)\n  clear                Clear termi …[clipped]"
+   },
+   {
+    "c": "get system status",
+    "status": "ok",
+    "action": "get.system.status",
+    "out": "FGT-CORE # get system status\nAdapted\nVersion: FortiGate-VM64-KVM v7.4.4,build2662,240514 (GA.F)\nSerial-Number: FGVM01LAB0000002\nOperation Mode: NAT\nCurrent HA mode: standalone"
+   },
+   {
+    "c": "get sys stat",
+    "status": "ok",
+    "action": "get.system.status",
+    "out": "FGT-CORE # get sys stat\nAdapted\nVersion: FortiGate-VM64-KVM v7.4.4,build2662,240514 (GA.F)\nSerial-Number: FGVM01LAB0000002\nOperation Mode: NAT\nCurrent HA mode: standalone"
+   },
+   {
+    "c": "get system performance status",
+    "status": "ok",
+    "action": "get.system.perf",
+    "out": "FGT-CORE # get system performance status\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get system interface",
+    "status": "ok",
+    "action": "get.system.interface",
+    "out": "FGT-CORE # get system interface\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get system ha status",
+    "status": "ok",
+    "action": "get.system.ha",
+    "out": "FGT-CORE # get system ha status\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show firewall policy",
+    "status": "ok",
+    "action": "show.firewall.policy",
+    "out": "FGT-CORE # show firewall policy\nAdapted\nconfig firewall policy\n    edit 5\n        set name \"Branch-to-HQ\"\n        set srcintf \"port2\"\n        set dstintf \"port3\"\n        set action accept\n        set srcaddr \"Branch_172.16.1.0_24\"\n        set dstaddr \"HQ_192.168.11.0_24\"\n        set service \"ALL\"\n   …[clipped]"
+   },
+   {
+    "c": "show firewall policy | grep name",
+    "status": "ok",
+    "action": "show.firewall.policy",
+    "out": "FGT-CORE # show firewall policy | grep name\nAdapted\n        set name \"Branch-to-HQ\""
+   },
+   {
+    "c": "show firewall vip",
+    "status": "ok",
+    "action": "show.firewall.vip",
+    "out": "FGT-CORE # show firewall vip\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show system interface",
+    "status": "ok",
+    "action": "show.system.interface",
+    "out": "FGT-CORE # show system interface\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show router static",
+    "status": "ok",
+    "action": "show.router.static",
+    "out": "FGT-CORE # show router static\nSynthetic\nconfig router static\n    edit 1\n        set dst 172.16.1.0 255.255.255.0\n        set gateway 10.0.0.1\n        set device \"port1\"\n    next\nend"
+   },
+   {
+    "c": "show system global",
+    "status": "ok",
+    "action": "show.system.global",
+    "out": "FGT-CORE # show system global\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get router info routing-table all",
+    "status": "ok",
+    "action": "router.table.all",
+    "out": "FGT-CORE # get router info routing-table all\nAdapted\nRouting table for VRF=0\nC       10.0.0.0/30 is directly connected, port1\nC       10.0.2.0/30 is directly connected, port2\nS       172.16.1.0/24 [10/0] via 10.0.0.1, port1\nC       192.168.11.0/24 is directly connected, port3"
+   },
+   {
+    "c": "get router info routing-table database",
+    "status": "ok",
+    "action": "router.table.database",
+    "out": "FGT-CORE # get router info routing-table database\nAdapted\nC    *> 10.0.0.0/30 is directly connected, port1\nC    *> 10.0.2.0/30 is directly connected, port2\nS    *> 172.16.1.0/24 [10/0] via 10.0.0.1, port1\nC    *> 192.168.11.0/24 is directly connected, port3"
+   },
+   {
+    "c": "get router info routing-table details 8.8.8.8",
+    "status": "ok",
+    "action": "router.table.details",
+    "out": "FGT-CORE # get router info routing-table details 8.8.8.8\nSynthetic\n(no routing-table details simulated for 8.8.8.8 in this ticket)"
+   },
+   {
+    "c": "diagnose ip arp list",
+    "status": "ok",
+    "action": "ip.arp.list",
+    "out": "FGT-CORE # diagnose ip arp list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose ip proute match 8.8.8.8",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-CORE # diagnose ip proute match 8.8.8.8\nSynthetic\nerror: Command parse error before 'proute' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose ip address list",
+    "status": "ok",
+    "action": "ip.address.list",
+    "out": "FGT-CORE # diagnose ip address list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose ip rtcache list",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-CORE # diagnose ip rtcache list\nSynthetic\nerror: Command parse error before 'rtcache' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose sys session list",
+    "status": "ok",
+    "action": "sys.session.list",
+    "out": "FGT-CORE # diagnose sys session list\nAdapted\ntotal session 0"
+   },
+   {
+    "c": "diagnose sys session stat",
+    "status": "ok",
+    "action": "sys.session.stat",
+    "out": "FGT-CORE # diagnose sys session stat\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose sys session filter src 1.1.1.1",
+    "status": "ok",
+    "action": "sys.session.filter.src",
+    "out": "FGT-CORE # diagnose sys session filter src 1.1.1.1\nSynthetic\nSession filter set: src = 1.1.1.1"
+   },
+   {
+    "c": "diagnose sys session clear",
+    "status": "ok",
+    "action": "sys.session.clear",
+    "out": "FGT-CORE # diagnose sys session clear\nSynthetic\nFiltered sessions cleared."
+   },
+   {
+    "c": "diagnose firewall iprope lookup 1.1.1.1 1000 2.2.2.2 80 tcp port1",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-CORE # diagnose firewall iprope lookup 1.1.1.1 1000 2.2.2.2 80 tcp port1\nSynthetic\nerror: Command parse error before 'lookup' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose firewall proute list",
+    "status": "ok",
+    "action": "firewall.proute.list",
+    "out": "FGT-CORE # diagnose firewall proute list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose firewall ippool list",
+    "status": "ok",
+    "action": "firewall.ippool.list",
+    "out": "FGT-CORE # diagnose firewall ippool list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose hardware sysinfo memory",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-CORE # diagnose hardware sysinfo memory\nSynthetic\nerror: Command parse error before 'memory' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose hardware sysinfo conserve",
+    "status": "ok",
+    "action": "hardware.conserve",
+    "out": "FGT-CORE # diagnose hardware sysinfo conserve\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose sys top",
+    "status": "ok",
+    "action": "sys.top",
+    "out": "FGT-CORE # diagnose sys top\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose sys ha status",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-CORE # diagnose sys ha status\nSynthetic\nerror: Command parse error before 'status' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose sys ha checksum show",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-CORE # diagnose sys ha checksum show\nSynthetic\nerror: Command parse error before 'show' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose netlink interface list",
+    "status": "ok",
+    "action": "netlink.interface.list",
+    "out": "FGT-CORE # diagnose netlink interface list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose netlink device list",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-CORE # diagnose netlink device list\nSynthetic\nerror: Command parse error before 'device' (Unknown action 0)"
+   },
+   {
+    "c": "get hardware nic port1",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-CORE # get hardware nic port1\nSynthetic\nerror: Command parse error before 'hardware' (Unknown action 0)"
+   },
+   {
+    "c": "get system arp",
+    "status": "ok",
+    "action": "ip.arp.list",
+    "out": "FGT-CORE # get system arp\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get router info ospf status",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-CORE # get router info ospf status\nSynthetic\nerror: Command parse error before 'ospf' (Unknown action 0)"
+   },
+   {
+    "c": "get router info bgp summary",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-CORE # get router info bgp summary\nSynthetic\nerror: Command parse error before 'bgp' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose vpn ike gateway list",
+    "status": "ok",
+    "action": "vpn.ike.gateway.list",
+    "out": "FGT-CORE # diagnose vpn ike gateway list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose vpn tunnel list",
+    "status": "ok",
+    "action": "vpn.tunnel.list",
+    "out": "FGT-CORE # diagnose vpn tunnel list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get vpn ipsec tunnel summary",
+    "status": "ok",
+    "action": "vpn.ipsec.summary",
+    "out": "FGT-CORE # get vpn ipsec tunnel summary\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose test application ike 1",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-CORE # diagnose test application ike 1\nSynthetic\nerror: Command parse error before 'application' (Unknown action 0)"
+   },
+   {
+    "c": "execute ping 8.8.8.8",
+    "status": "ok",
+    "action": "exec.ping",
+    "out": "FGT-CORE # execute ping 8.8.8.8\nSynthetic\n(ping to 8.8.8.8 is not simulated in this ticket)"
+   },
+   {
+    "c": "execute traceroute 8.8.8.8",
+    "status": "ok",
+    "action": "exec.traceroute",
+    "out": "FGT-CORE # execute traceroute 8.8.8.8\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "execute log display",
+    "status": "ok",
+    "action": "exec.log.display",
+    "out": "FGT-CORE # execute log display\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "execute tac report",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-CORE # execute tac report\nSynthetic\nerror: Command parse error before 'tac' (Unknown action 0)"
+   },
+   {
+    "c": "execute ha manage 0",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-CORE # execute ha manage 0\nSynthetic\nerror: Command parse error before 'ha' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose sniffer packet any \"icmp\" 4 3",
+    "status": "ok",
+    "action": "sniffer.packet",
+    "out": "FGT-CORE # diagnose sniffer packet any \"icmp\" 4 3\nSynthetic\ninterfaces=[any]\nfilters=[icmp]\nSniffer armed. Click \"Generate traffic\" to capture packets, or press Ctrl+C to stop."
+   },
+   {
+    "c": "diagnose debug application ike -1",
+    "status": "ok",
+    "action": "debug.app.ike",
+    "out": "FGT-CORE # diagnose debug application ike -1\nSynthetic\nIKE daemon debug armed (level -1). Run 'diagnose debug enable' and generate VPN traffic."
+   },
+   {
+    "c": "diagnose debug console timestamp enable",
+    "status": "ok",
+    "action": "debug.console.timestamp.enable",
+    "out": "FGT-CORE # diagnose debug console timestamp enable\nSynthetic\nConsole timestamps enabled."
+   },
+   {
+    "c": "diagnose debug flow show iprope enable",
+    "status": "ok",
+    "action": "debug.flow.show.iprope.enable",
+    "out": "FGT-CORE # diagnose debug flow show iprope enable\nSynthetic\nShow iprope enabled."
+   },
+   {
+    "c": "diagnose debug flow filter clear",
+    "status": "ok",
+    "action": "debug.flow.filter.clear",
+    "out": "FGT-CORE # diagnose debug flow filter clear\nSynthetic\nFlow filter cleared."
+   },
+   {
+    "c": "diagnose debug flow filter proto 6",
+    "status": "ok",
+    "action": "debug.flow.filter.proto",
+    "out": "FGT-CORE # diagnose debug flow filter proto 6\nSynthetic\nFlow filter set: proto = 6"
+   },
+   {
+    "c": "diagnose debug flow filter dport 443",
+    "status": "ok",
+    "action": "debug.flow.filter.dport",
+    "out": "FGT-CORE # diagnose debug flow filter dport 443\nSynthetic\nFlow filter set: dport = 443"
+   },
+   {
+    "c": "diagnose debug info",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-CORE # diagnose debug info\nSynthetic\nerror: Command parse error before 'info' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose debug reset",
+    "status": "ok",
+    "action": "debug.reset",
+    "out": "FGT-CORE # diagnose debug reset\nSynthetic\nAll active debug flags stopped and reset."
+   },
+   {
+    "c": "config system interface",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-CORE # config system interface\nSynthetic\nerror: Command parse error before 'config' (Unknown action 0)"
+   },
+   {
+    "c": "exit",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-CORE # exit\nSynthetic\nerror: Command parse error before 'exit' (Unknown action 0)"
+   },
+   {
+    "c": "clear",
+    "status": "ok",
+    "action": "util.clear",
+    "out": ""
+   },
+   {
+    "c": "history",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-CORE # history\nSynthetic\nerror: Command parse error before 'history' (Unknown action 0)"
+   },
+   {
+    "c": "foobar",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-CORE # foobar\nSynthetic\nerror: Command parse error before 'foobar' (Unknown action 0)"
+   },
+   {
+    "c": "get",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-CORE # get\nSynthetic\nerror: Incomplete command after 'get'. Expected: system | router | vpn"
+   },
+   {
+    "c": "show",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-CORE # show\nSynthetic\nerror: Incomplete command after 'show'. Expected: firewall | router | system | user | webfilter | vpn"
+   },
+   {
+    "c": "diagnose",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-CORE # diagnose\nSynthetic\nerror: Incomplete command after 'diagnose'. Expected: debug | sniffer | sys | vpn | ip | firewall | netlink | test | hardware"
+   },
+   {
+    "c": "execute",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-CORE # execute\nSynthetic\nerror: Incomplete command after 'execute'. Expected: log | ping | traceroute"
+   },
+   {
+    "c": "get system status | grep Version",
+    "status": "ok",
+    "action": "get.system.status",
+    "out": "FGT-CORE # get system status | grep Version\nAdapted\nVersion: FortiGate-VM64-KVM v7.4.4,build2662,240514 (GA.F)"
+   },
+   {
+    "c": "get system status | grep nomatchxyz",
+    "status": "ok",
+    "action": "get.system.status",
+    "out": "FGT-CORE # get system status | grep nomatchxyz\nAdapted\n(no lines matched grep filter)"
+   },
+   {
+    "c": "show firewall policy 999",
+    "status": "ok",
+    "action": "show.firewall.policy",
+    "out": "FGT-CORE # show firewall policy 999\nSynthetic\n(no firewall policy 999 simulated in this ticket)"
+   },
+   {
+    "c": "get router info routing-table details notanip",
+    "status": "invalid-arg",
+    "action": "",
+    "out": "FGT-CORE # get router info routing-table details notanip\nSynthetic\nerror: Invalid IPv4 address 'notanip'. Expected format like 10.10.1.50."
+   },
+   {
+    "c": "diagnose sys session list 9.9.9.9",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-CORE # diagnose sys session list 9.9.9.9\nSynthetic\nerror: Command parse error before '9.9.9.9' (Unknown action 0)"
+   },
+   {
+    "c": "execute ping",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-CORE # execute ping\nSynthetic\nerror: Incomplete command after 'execute ping'. Expected: <target> (IP address or FQDN)"
+   },
+   {
+    "c": "execute ping 999.1.1.1",
+    "status": "ok",
+    "action": "exec.ping",
+    "out": "FGT-CORE # execute ping 999.1.1.1\nSynthetic\n(ping to 999.1.1.1 is not simulated in this ticket)"
+   },
+   {
+    "c": "diagnose debug flow trace start 0",
+    "status": "ok",
+    "action": "debug.flow.trace.start",
+    "out": "FGT-CORE # diagnose debug flow trace start 0\nSynthetic\nFlow trace armed for next 10 matching packet(s)."
+   },
+   {
+    "c": "diagnose sniffer packet nosuchif \"icmp\" 4 3",
+    "status": "ok",
+    "action": "sniffer.packet",
+    "out": "FGT-CORE # diagnose sniffer packet nosuchif \"icmp\" 4 3\nSynthetic\ninterfaces=[nosuchif]\nfilters=[icmp]\nSniffer armed. Click \"Generate traffic\" to capture packets, or press Ctrl+C to stop."
+   }
+  ]
+ },
+ {
+  "id": "ipsec-phase2",
+  "code": "TKT-003",
+  "flags": [
+   {
+    "kind": "bug",
+    "text": "ticket output \"vpn.ike.status\" unreachable: `get vpn ike gateway` -> FGT-HQ # get vpn ike gateway Synthetic error: Command parse error before 'ike' (Unknown ac …[clipped]"
+   }
+  ],
+  "battery": [
+   {
+    "c": "?",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-HQ # ?\nSynthetic\n  diagnose             Diagnostic and troubleshooting commands\n  get                  Display runtime system and routing state\n  show                 Display configuration blocks\n  execute              Run operational tools (ping, traceroute)\n  clear                Clear termina …[clipped]"
+   },
+   {
+    "c": "get system status",
+    "status": "ok",
+    "action": "get.system.status",
+    "out": "FGT-HQ # get system status\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get sys stat",
+    "status": "ok",
+    "action": "get.system.status",
+    "out": "FGT-HQ # get sys stat\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get system performance status",
+    "status": "ok",
+    "action": "get.system.perf",
+    "out": "FGT-HQ # get system performance status\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get system interface",
+    "status": "ok",
+    "action": "get.system.interface",
+    "out": "FGT-HQ # get system interface\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get system ha status",
+    "status": "ok",
+    "action": "get.system.ha",
+    "out": "FGT-HQ # get system ha status\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show firewall policy",
+    "status": "ok",
+    "action": "show.firewall.policy",
+    "out": "FGT-HQ # show firewall policy\nAdapted\nconfig firewall policy\n    edit 6\n        set name \"HQ-to-Branch-VPN\"\n        set srcintf \"port1\"\n        set dstintf \"to_Branch\"\n        set action accept\n        set srcaddr \"HQ_10.10.1.0_24\"\n        set dstaddr \"Branch_10.20.5.0_24\"\n        set service \"ALL\"\n …[clipped]"
+   },
+   {
+    "c": "show firewall policy | grep name",
+    "status": "ok",
+    "action": "show.firewall.policy",
+    "out": "FGT-HQ # show firewall policy | grep name\nAdapted\n        set name \"HQ-to-Branch-VPN\""
+   },
+   {
+    "c": "show firewall vip",
+    "status": "ok",
+    "action": "show.firewall.vip",
+    "out": "FGT-HQ # show firewall vip\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show system interface",
+    "status": "ok",
+    "action": "show.system.interface",
+    "out": "FGT-HQ # show system interface\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show router static",
+    "status": "ok",
+    "action": "show.router.static",
+    "out": "FGT-HQ # show router static\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show system global",
+    "status": "ok",
+    "action": "show.system.global",
+    "out": "FGT-HQ # show system global\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get router info routing-table all",
+    "status": "ok",
+    "action": "router.table.all",
+    "out": "FGT-HQ # get router info routing-table all\nAdapted\nRouting table for VRF=0\nS*      0.0.0.0/0 [10/0] via 198.51.100.254, wan1\nC       10.10.1.0/24 is directly connected, port1\nS       10.20.5.0/24 [10/0] is directly connected, to_Branch\nC       198.51.100.0/24 is directly connected, wan1"
+   },
+   {
+    "c": "get router info routing-table database",
+    "status": "ok",
+    "action": "router.table.database",
+    "out": "FGT-HQ # get router info routing-table database\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get router info routing-table details 8.8.8.8",
+    "status": "ok",
+    "action": "router.table.details",
+    "out": "FGT-HQ # get router info routing-table details 8.8.8.8\nSynthetic\n(no routing-table details simulated for 8.8.8.8 in this ticket)"
+   },
+   {
+    "c": "diagnose ip arp list",
+    "status": "ok",
+    "action": "ip.arp.list",
+    "out": "FGT-HQ # diagnose ip arp list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose ip proute match 8.8.8.8",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-HQ # diagnose ip proute match 8.8.8.8\nSynthetic\nerror: Command parse error before 'proute' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose ip address list",
+    "status": "ok",
+    "action": "ip.address.list",
+    "out": "FGT-HQ # diagnose ip address list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose ip rtcache list",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-HQ # diagnose ip rtcache list\nSynthetic\nerror: Command parse error before 'rtcache' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose sys session list",
+    "status": "ok",
+    "action": "sys.session.list",
+    "out": "FGT-HQ # diagnose sys session list\nAdapted\ntotal session 0"
+   },
+   {
+    "c": "diagnose sys session stat",
+    "status": "ok",
+    "action": "sys.session.stat",
+    "out": "FGT-HQ # diagnose sys session stat\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose sys session filter src 1.1.1.1",
+    "status": "ok",
+    "action": "sys.session.filter.src",
+    "out": "FGT-HQ # diagnose sys session filter src 1.1.1.1\nSynthetic\nSession filter set: src = 1.1.1.1"
+   },
+   {
+    "c": "diagnose sys session clear",
+    "status": "ok",
+    "action": "sys.session.clear",
+    "out": "FGT-HQ # diagnose sys session clear\nSynthetic\nFiltered sessions cleared."
+   },
+   {
+    "c": "diagnose firewall iprope lookup 1.1.1.1 1000 2.2.2.2 80 tcp port1",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-HQ # diagnose firewall iprope lookup 1.1.1.1 1000 2.2.2.2 80 tcp port1\nSynthetic\nerror: Command parse error before 'lookup' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose firewall proute list",
+    "status": "ok",
+    "action": "firewall.proute.list",
+    "out": "FGT-HQ # diagnose firewall proute list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose firewall ippool list",
+    "status": "ok",
+    "action": "firewall.ippool.list",
+    "out": "FGT-HQ # diagnose firewall ippool list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose hardware sysinfo memory",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-HQ # diagnose hardware sysinfo memory\nSynthetic\nerror: Command parse error before 'memory' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose hardware sysinfo conserve",
+    "status": "ok",
+    "action": "hardware.conserve",
+    "out": "FGT-HQ # diagnose hardware sysinfo conserve\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose sys top",
+    "status": "ok",
+    "action": "sys.top",
+    "out": "FGT-HQ # diagnose sys top\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose sys ha status",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-HQ # diagnose sys ha status\nSynthetic\nerror: Command parse error before 'status' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose sys ha checksum show",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-HQ # diagnose sys ha checksum show\nSynthetic\nerror: Command parse error before 'show' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose netlink interface list",
+    "status": "ok",
+    "action": "netlink.interface.list",
+    "out": "FGT-HQ # diagnose netlink interface list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose netlink device list",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-HQ # diagnose netlink device list\nSynthetic\nerror: Command parse error before 'device' (Unknown action 0)"
+   },
+   {
+    "c": "get hardware nic port1",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-HQ # get hardware nic port1\nSynthetic\nerror: Command parse error before 'hardware' (Unknown action 0)"
+   },
+   {
+    "c": "get system arp",
+    "status": "ok",
+    "action": "ip.arp.list",
+    "out": "FGT-HQ # get system arp\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get router info ospf status",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-HQ # get router info ospf status\nSynthetic\nerror: Command parse error before 'ospf' (Unknown action 0)"
+   },
+   {
+    "c": "get router info bgp summary",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-HQ # get router info bgp summary\nSynthetic\nerror: Command parse error before 'bgp' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose vpn ike gateway list",
+    "status": "ok",
+    "action": "vpn.ike.gateway.list",
+    "out": "FGT-HQ # diagnose vpn ike gateway list\nAdapted\nvd: root/0\nname: to_Branch\nversion: 1\ninterface: wan1 3\naddr: 198.51.100.1:500 -> 203.0.113.2:500\nIKE SA: created 1/1  established 1/1  time 10/10/10 ms\nIPsec SA: created 0/4  established 0/0  time 0/0/0 ms\n    direction: initiator\n    status: establish …[clipped]"
+   },
+   {
+    "c": "diagnose vpn tunnel list",
+    "status": "ok",
+    "action": "vpn.tunnel.list",
+    "out": "FGT-HQ # diagnose vpn tunnel list\nAdapted\nname=to_Branch ver=1 serial=3 198.51.100.1:0->203.0.113.2:0 tun_id=203.0.113.2\nstat: rxp=0 txp=0 rxb=0 txb=0\ndpd: mode=on-demand on=1 idle=20000ms retry=3 count=0 seqno=12\nproxyid=to_Branch_p2 proto=0 sa=0 ref=1 serial=1\n    src: 0:10.10.1.0-10.10.1.255:0\n   …[clipped]"
+   },
+   {
+    "c": "get vpn ipsec tunnel summary",
+    "status": "ok",
+    "action": "vpn.ipsec.summary",
+    "out": "FGT-HQ # get vpn ipsec tunnel summary\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose test application ike 1",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-HQ # diagnose test application ike 1\nSynthetic\nerror: Command parse error before 'application' (Unknown action 0)"
+   },
+   {
+    "c": "execute ping 8.8.8.8",
+    "status": "ok",
+    "action": "exec.ping",
+    "out": "FGT-HQ # execute ping 8.8.8.8\nSynthetic\n(ping to 8.8.8.8 is not simulated in this ticket)"
+   },
+   {
+    "c": "execute traceroute 8.8.8.8",
+    "status": "ok",
+    "action": "exec.traceroute",
+    "out": "FGT-HQ # execute traceroute 8.8.8.8\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "execute log display",
+    "status": "ok",
+    "action": "exec.log.display",
+    "out": "FGT-HQ # execute log display\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "execute tac report",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-HQ # execute tac report\nSynthetic\nerror: Command parse error before 'tac' (Unknown action 0)"
+   },
+   {
+    "c": "execute ha manage 0",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-HQ # execute ha manage 0\nSynthetic\nerror: Command parse error before 'ha' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose sniffer packet any \"icmp\" 4 3",
+    "status": "ok",
+    "action": "sniffer.packet",
+    "out": "FGT-HQ # diagnose sniffer packet any \"icmp\" 4 3\nSynthetic\ninterfaces=[any]\nfilters=[icmp]\nSniffer armed. Click \"Generate traffic\" to capture packets, or press Ctrl+C to stop."
+   },
+   {
+    "c": "diagnose debug application ike -1",
+    "status": "ok",
+    "action": "debug.app.ike",
+    "out": "FGT-HQ # diagnose debug application ike -1\nSynthetic\nIKE daemon debug armed (level -1). Run 'diagnose debug enable' and generate VPN traffic."
+   },
+   {
+    "c": "diagnose debug console timestamp enable",
+    "status": "ok",
+    "action": "debug.console.timestamp.enable",
+    "out": "FGT-HQ # diagnose debug console timestamp enable\nSynthetic\nConsole timestamps enabled."
+   },
+   {
+    "c": "diagnose debug flow show iprope enable",
+    "status": "ok",
+    "action": "debug.flow.show.iprope.enable",
+    "out": "FGT-HQ # diagnose debug flow show iprope enable\nSynthetic\nShow iprope enabled."
+   },
+   {
+    "c": "diagnose debug flow filter clear",
+    "status": "ok",
+    "action": "debug.flow.filter.clear",
+    "out": "FGT-HQ # diagnose debug flow filter clear\nSynthetic\nFlow filter cleared."
+   },
+   {
+    "c": "diagnose debug flow filter proto 6",
+    "status": "ok",
+    "action": "debug.flow.filter.proto",
+    "out": "FGT-HQ # diagnose debug flow filter proto 6\nSynthetic\nFlow filter set: proto = 6"
+   },
+   {
+    "c": "diagnose debug flow filter dport 443",
+    "status": "ok",
+    "action": "debug.flow.filter.dport",
+    "out": "FGT-HQ # diagnose debug flow filter dport 443\nSynthetic\nFlow filter set: dport = 443"
+   },
+   {
+    "c": "diagnose debug info",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-HQ # diagnose debug info\nSynthetic\nerror: Command parse error before 'info' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose debug reset",
+    "status": "ok",
+    "action": "debug.reset",
+    "out": "FGT-HQ # diagnose debug reset\nSynthetic\nAll active debug flags stopped and reset."
+   },
+   {
+    "c": "config system interface",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-HQ # config system interface\nSynthetic\nerror: Command parse error before 'config' (Unknown action 0)"
+   },
+   {
+    "c": "exit",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-HQ # exit\nSynthetic\nerror: Command parse error before 'exit' (Unknown action 0)"
+   },
+   {
+    "c": "clear",
+    "status": "ok",
+    "action": "util.clear",
+    "out": ""
+   },
+   {
+    "c": "history",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-HQ # history\nSynthetic\nerror: Command parse error before 'history' (Unknown action 0)"
+   },
+   {
+    "c": "foobar",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-HQ # foobar\nSynthetic\nerror: Command parse error before 'foobar' (Unknown action 0)"
+   },
+   {
+    "c": "get",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-HQ # get\nSynthetic\nerror: Incomplete command after 'get'. Expected: system | router | vpn"
+   },
+   {
+    "c": "show",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-HQ # show\nSynthetic\nerror: Incomplete command after 'show'. Expected: firewall | router | system | user | webfilter | vpn"
+   },
+   {
+    "c": "diagnose",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-HQ # diagnose\nSynthetic\nerror: Incomplete command after 'diagnose'. Expected: debug | sniffer | sys | vpn | ip | firewall | netlink | test | hardware"
+   },
+   {
+    "c": "execute",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-HQ # execute\nSynthetic\nerror: Incomplete command after 'execute'. Expected: log | ping | traceroute"
+   },
+   {
+    "c": "get system status | grep Version",
+    "status": "ok",
+    "action": "get.system.status",
+    "out": "FGT-HQ # get system status | grep Version\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get system status | grep nomatchxyz",
+    "status": "ok",
+    "action": "get.system.status",
+    "out": "FGT-HQ # get system status | grep nomatchxyz\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show firewall policy 999",
+    "status": "ok",
+    "action": "show.firewall.policy",
+    "out": "FGT-HQ # show firewall policy 999\nSynthetic\n(no firewall policy 999 simulated in this ticket)"
+   },
+   {
+    "c": "get router info routing-table details notanip",
+    "status": "invalid-arg",
+    "action": "",
+    "out": "FGT-HQ # get router info routing-table details notanip\nSynthetic\nerror: Invalid IPv4 address 'notanip'. Expected format like 10.10.1.50."
+   },
+   {
+    "c": "diagnose sys session list 9.9.9.9",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-HQ # diagnose sys session list 9.9.9.9\nSynthetic\nerror: Command parse error before '9.9.9.9' (Unknown action 0)"
+   },
+   {
+    "c": "execute ping",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-HQ # execute ping\nSynthetic\nerror: Incomplete command after 'execute ping'. Expected: <target> (IP address or FQDN)"
+   },
+   {
+    "c": "execute ping 999.1.1.1",
+    "status": "ok",
+    "action": "exec.ping",
+    "out": "FGT-HQ # execute ping 999.1.1.1\nSynthetic\n(ping to 999.1.1.1 is not simulated in this ticket)"
+   },
+   {
+    "c": "diagnose debug flow trace start 0",
+    "status": "ok",
+    "action": "debug.flow.trace.start",
+    "out": "FGT-HQ # diagnose debug flow trace start 0\nSynthetic\nFlow trace armed for next 10 matching packet(s)."
+   },
+   {
+    "c": "diagnose sniffer packet nosuchif \"icmp\" 4 3",
+    "status": "ok",
+    "action": "sniffer.packet",
+    "out": "FGT-HQ # diagnose sniffer packet nosuchif \"icmp\" 4 3\nSynthetic\ninterfaces=[nosuchif]\nfilters=[icmp]\nSniffer armed. Click \"Generate traffic\" to capture packets, or press Ctrl+C to stop."
+   }
+  ]
+ },
+ {
+  "id": "wrong-nat",
+  "code": "TKT-004",
+  "flags": [],
+  "battery": [
+   {
+    "c": "?",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # ?\nSynthetic\n  diagnose             Diagnostic and troubleshooting commands\n  get                  Display runtime system and routing state\n  show                 Display configuration blocks\n  execute              Run operational tools (ping, traceroute)\n  clear                Clear termi …[clipped]"
+   },
+   {
+    "c": "get system status",
+    "status": "ok",
+    "action": "get.system.status",
+    "out": "FGT-EDGE # get system status\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get sys stat",
+    "status": "ok",
+    "action": "get.system.status",
+    "out": "FGT-EDGE # get sys stat\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get system performance status",
+    "status": "ok",
+    "action": "get.system.perf",
+    "out": "FGT-EDGE # get system performance status\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get system interface",
+    "status": "ok",
+    "action": "get.system.interface",
+    "out": "FGT-EDGE # get system interface\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get system ha status",
+    "status": "ok",
+    "action": "get.system.ha",
+    "out": "FGT-EDGE # get system ha status\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show firewall policy",
+    "status": "ok",
+    "action": "show.firewall.policy",
+    "out": "FGT-EDGE # show firewall policy\nAdapted\nconfig firewall policy\n    edit 4\n        set name \"Billing-to-Partner-API\"\n        set srcintf \"port1\"\n        set dstintf \"wan1\"\n        set action accept\n        set srcaddr \"BILLING-01_10.10.1.40\"\n        set dstaddr \"Partner_API_198.51.100.25\"\n        set …[clipped]"
+   },
+   {
+    "c": "show firewall policy | grep name",
+    "status": "ok",
+    "action": "show.firewall.policy",
+    "out": "FGT-EDGE # show firewall policy | grep name\nAdapted\n        set name \"Billing-to-Partner-API\""
+   },
+   {
+    "c": "show firewall vip",
+    "status": "ok",
+    "action": "show.firewall.vip",
+    "out": "FGT-EDGE # show firewall vip\nSynthetic\nconfig firewall vip\nend"
+   },
+   {
+    "c": "show system interface",
+    "status": "ok",
+    "action": "show.system.interface",
+    "out": "FGT-EDGE # show system interface\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show router static",
+    "status": "ok",
+    "action": "show.router.static",
+    "out": "FGT-EDGE # show router static\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show system global",
+    "status": "ok",
+    "action": "show.system.global",
+    "out": "FGT-EDGE # show system global\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get router info routing-table all",
+    "status": "ok",
+    "action": "router.table.all",
+    "out": "FGT-EDGE # get router info routing-table all\nAdapted\nRouting table for VRF=0\nS*      0.0.0.0/0 [10/0] via 203.0.113.1, wan1\nC       10.10.1.0/24 is directly connected, port1\nC       203.0.113.0/24 is directly connected, wan1"
+   },
+   {
+    "c": "get router info routing-table database",
+    "status": "ok",
+    "action": "router.table.database",
+    "out": "FGT-EDGE # get router info routing-table database\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get router info routing-table details 8.8.8.8",
+    "status": "ok",
+    "action": "router.table.details",
+    "out": "FGT-EDGE # get router info routing-table details 8.8.8.8\nSynthetic\n(no routing-table details simulated for 8.8.8.8 in this ticket)"
+   },
+   {
+    "c": "diagnose ip arp list",
+    "status": "ok",
+    "action": "ip.arp.list",
+    "out": "FGT-EDGE # diagnose ip arp list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose ip proute match 8.8.8.8",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # diagnose ip proute match 8.8.8.8\nSynthetic\nerror: Command parse error before 'proute' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose ip address list",
+    "status": "ok",
+    "action": "ip.address.list",
+    "out": "FGT-EDGE # diagnose ip address list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose ip rtcache list",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # diagnose ip rtcache list\nSynthetic\nerror: Command parse error before 'rtcache' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose sys session list",
+    "status": "ok",
+    "action": "sys.session.list",
+    "out": "FGT-EDGE # diagnose sys session list\nAdapted\nsession info: proto=6 proto_state=02 duration=8 expire=2 timeout=10 flags=00000000\nstate=may_dirty\nstatistic(bytes/packets/allow_err): org=180/3/1 reply=0/0/0 tuples=2\norgin->sink: org pre->post, reply pre->post dev=4->3/3->4 gwy=203.0.113.1/10.10.1.40\nho …[clipped]"
+   },
+   {
+    "c": "diagnose sys session stat",
+    "status": "ok",
+    "action": "sys.session.stat",
+    "out": "FGT-EDGE # diagnose sys session stat\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose sys session filter src 1.1.1.1",
+    "status": "ok",
+    "action": "sys.session.filter.src",
+    "out": "FGT-EDGE # diagnose sys session filter src 1.1.1.1\nSynthetic\nSession filter set: src = 1.1.1.1"
+   },
+   {
+    "c": "diagnose sys session clear",
+    "status": "ok",
+    "action": "sys.session.clear",
+    "out": "FGT-EDGE # diagnose sys session clear\nSynthetic\nFiltered sessions cleared."
+   },
+   {
+    "c": "diagnose firewall iprope lookup 1.1.1.1 1000 2.2.2.2 80 tcp port1",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # diagnose firewall iprope lookup 1.1.1.1 1000 2.2.2.2 80 tcp port1\nSynthetic\nerror: Command parse error before 'lookup' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose firewall proute list",
+    "status": "ok",
+    "action": "firewall.proute.list",
+    "out": "FGT-EDGE # diagnose firewall proute list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose firewall ippool list",
+    "status": "ok",
+    "action": "firewall.ippool.list",
+    "out": "FGT-EDGE # diagnose firewall ippool list\nSynthetic\nippool Partner-SNAT-Pool: type=overload startip=203.0.113.50 endip=203.0.113.50 active_sessions=0"
+   },
+   {
+    "c": "diagnose hardware sysinfo memory",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # diagnose hardware sysinfo memory\nSynthetic\nerror: Command parse error before 'memory' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose hardware sysinfo conserve",
+    "status": "ok",
+    "action": "hardware.conserve",
+    "out": "FGT-EDGE # diagnose hardware sysinfo conserve\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose sys top",
+    "status": "ok",
+    "action": "sys.top",
+    "out": "FGT-EDGE # diagnose sys top\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose sys ha status",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # diagnose sys ha status\nSynthetic\nerror: Command parse error before 'status' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose sys ha checksum show",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # diagnose sys ha checksum show\nSynthetic\nerror: Command parse error before 'show' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose netlink interface list",
+    "status": "ok",
+    "action": "netlink.interface.list",
+    "out": "FGT-EDGE # diagnose netlink interface list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose netlink device list",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # diagnose netlink device list\nSynthetic\nerror: Command parse error before 'device' (Unknown action 0)"
+   },
+   {
+    "c": "get hardware nic port1",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # get hardware nic port1\nSynthetic\nerror: Command parse error before 'hardware' (Unknown action 0)"
+   },
+   {
+    "c": "get system arp",
+    "status": "ok",
+    "action": "ip.arp.list",
+    "out": "FGT-EDGE # get system arp\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get router info ospf status",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # get router info ospf status\nSynthetic\nerror: Command parse error before 'ospf' (Unknown action 0)"
+   },
+   {
+    "c": "get router info bgp summary",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # get router info bgp summary\nSynthetic\nerror: Command parse error before 'bgp' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose vpn ike gateway list",
+    "status": "ok",
+    "action": "vpn.ike.gateway.list",
+    "out": "FGT-EDGE # diagnose vpn ike gateway list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose vpn tunnel list",
+    "status": "ok",
+    "action": "vpn.tunnel.list",
+    "out": "FGT-EDGE # diagnose vpn tunnel list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get vpn ipsec tunnel summary",
+    "status": "ok",
+    "action": "vpn.ipsec.summary",
+    "out": "FGT-EDGE # get vpn ipsec tunnel summary\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose test application ike 1",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # diagnose test application ike 1\nSynthetic\nerror: Command parse error before 'application' (Unknown action 0)"
+   },
+   {
+    "c": "execute ping 8.8.8.8",
+    "status": "ok",
+    "action": "exec.ping",
+    "out": "FGT-EDGE # execute ping 8.8.8.8\nSynthetic\n(ping to 8.8.8.8 is not simulated in this ticket)"
+   },
+   {
+    "c": "execute traceroute 8.8.8.8",
+    "status": "ok",
+    "action": "exec.traceroute",
+    "out": "FGT-EDGE # execute traceroute 8.8.8.8\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "execute log display",
+    "status": "ok",
+    "action": "exec.log.display",
+    "out": "FGT-EDGE # execute log display\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "execute tac report",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # execute tac report\nSynthetic\nerror: Command parse error before 'tac' (Unknown action 0)"
+   },
+   {
+    "c": "execute ha manage 0",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # execute ha manage 0\nSynthetic\nerror: Command parse error before 'ha' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose sniffer packet any \"icmp\" 4 3",
+    "status": "ok",
+    "action": "sniffer.packet",
+    "out": "FGT-EDGE # diagnose sniffer packet any \"icmp\" 4 3\nSynthetic\ninterfaces=[any]\nfilters=[icmp]\nSniffer armed. Click \"Generate traffic\" to capture packets, or press Ctrl+C to stop."
+   },
+   {
+    "c": "diagnose debug application ike -1",
+    "status": "ok",
+    "action": "debug.app.ike",
+    "out": "FGT-EDGE # diagnose debug application ike -1\nSynthetic\nIKE daemon debug armed (level -1). Run 'diagnose debug enable' and generate VPN traffic."
+   },
+   {
+    "c": "diagnose debug console timestamp enable",
+    "status": "ok",
+    "action": "debug.console.timestamp.enable",
+    "out": "FGT-EDGE # diagnose debug console timestamp enable\nSynthetic\nConsole timestamps enabled."
+   },
+   {
+    "c": "diagnose debug flow show iprope enable",
+    "status": "ok",
+    "action": "debug.flow.show.iprope.enable",
+    "out": "FGT-EDGE # diagnose debug flow show iprope enable\nSynthetic\nShow iprope enabled."
+   },
+   {
+    "c": "diagnose debug flow filter clear",
+    "status": "ok",
+    "action": "debug.flow.filter.clear",
+    "out": "FGT-EDGE # diagnose debug flow filter clear\nSynthetic\nFlow filter cleared."
+   },
+   {
+    "c": "diagnose debug flow filter proto 6",
+    "status": "ok",
+    "action": "debug.flow.filter.proto",
+    "out": "FGT-EDGE # diagnose debug flow filter proto 6\nSynthetic\nFlow filter set: proto = 6"
+   },
+   {
+    "c": "diagnose debug flow filter dport 443",
+    "status": "ok",
+    "action": "debug.flow.filter.dport",
+    "out": "FGT-EDGE # diagnose debug flow filter dport 443\nSynthetic\nFlow filter set: dport = 443"
+   },
+   {
+    "c": "diagnose debug info",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # diagnose debug info\nSynthetic\nerror: Command parse error before 'info' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose debug reset",
+    "status": "ok",
+    "action": "debug.reset",
+    "out": "FGT-EDGE # diagnose debug reset\nSynthetic\nAll active debug flags stopped and reset."
+   },
+   {
+    "c": "config system interface",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # config system interface\nSynthetic\nerror: Command parse error before 'config' (Unknown action 0)"
+   },
+   {
+    "c": "exit",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # exit\nSynthetic\nerror: Command parse error before 'exit' (Unknown action 0)"
+   },
+   {
+    "c": "clear",
+    "status": "ok",
+    "action": "util.clear",
+    "out": ""
+   },
+   {
+    "c": "history",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # history\nSynthetic\nerror: Command parse error before 'history' (Unknown action 0)"
+   },
+   {
+    "c": "foobar",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # foobar\nSynthetic\nerror: Command parse error before 'foobar' (Unknown action 0)"
+   },
+   {
+    "c": "get",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-EDGE # get\nSynthetic\nerror: Incomplete command after 'get'. Expected: system | router | vpn"
+   },
+   {
+    "c": "show",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-EDGE # show\nSynthetic\nerror: Incomplete command after 'show'. Expected: firewall | router | system | user | webfilter | vpn"
+   },
+   {
+    "c": "diagnose",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-EDGE # diagnose\nSynthetic\nerror: Incomplete command after 'diagnose'. Expected: debug | sniffer | sys | vpn | ip | firewall | netlink | test | hardware"
+   },
+   {
+    "c": "execute",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-EDGE # execute\nSynthetic\nerror: Incomplete command after 'execute'. Expected: log | ping | traceroute"
+   },
+   {
+    "c": "get system status | grep Version",
+    "status": "ok",
+    "action": "get.system.status",
+    "out": "FGT-EDGE # get system status | grep Version\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get system status | grep nomatchxyz",
+    "status": "ok",
+    "action": "get.system.status",
+    "out": "FGT-EDGE # get system status | grep nomatchxyz\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show firewall policy 999",
+    "status": "ok",
+    "action": "show.firewall.policy",
+    "out": "FGT-EDGE # show firewall policy 999\nSynthetic\n(no firewall policy 999 simulated in this ticket)"
+   },
+   {
+    "c": "get router info routing-table details notanip",
+    "status": "invalid-arg",
+    "action": "",
+    "out": "FGT-EDGE # get router info routing-table details notanip\nSynthetic\nerror: Invalid IPv4 address 'notanip'. Expected format like 10.10.1.50."
+   },
+   {
+    "c": "diagnose sys session list 9.9.9.9",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-EDGE # diagnose sys session list 9.9.9.9\nSynthetic\nerror: Command parse error before '9.9.9.9' (Unknown action 0)"
+   },
+   {
+    "c": "execute ping",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-EDGE # execute ping\nSynthetic\nerror: Incomplete command after 'execute ping'. Expected: <target> (IP address or FQDN)"
+   },
+   {
+    "c": "execute ping 999.1.1.1",
+    "status": "ok",
+    "action": "exec.ping",
+    "out": "FGT-EDGE # execute ping 999.1.1.1\nSynthetic\n(ping to 999.1.1.1 is not simulated in this ticket)"
+   },
+   {
+    "c": "diagnose debug flow trace start 0",
+    "status": "ok",
+    "action": "debug.flow.trace.start",
+    "out": "FGT-EDGE # diagnose debug flow trace start 0\nSynthetic\nFlow trace armed for next 10 matching packet(s)."
+   },
+   {
+    "c": "diagnose sniffer packet nosuchif \"icmp\" 4 3",
+    "status": "ok",
+    "action": "sniffer.packet",
+    "out": "FGT-EDGE # diagnose sniffer packet nosuchif \"icmp\" 4 3\nSynthetic\ninterfaces=[nosuchif]\nfilters=[icmp]\nSniffer armed. Click \"Generate traffic\" to capture packets, or press Ctrl+C to stop."
+   }
+  ]
+ },
+ {
+  "id": "conserve-mode",
+  "code": "TKT-005",
+  "flags": [
+   {
+    "kind": "bug",
+    "text": "explorer crashed: locator.click: Timeout 4000ms exceeded."
+   }
+  ],
+  "battery": []
+ },
+ {
+  "id": "ha-out-of-sync",
+  "code": "TKT-006",
+  "flags": [
+   {
+    "kind": "bug",
+    "text": "ticket output \"sys.ha.checksum\" unreachable: `diagnose sys ha checksum show` -> FGT-A # diagnose sys ha checksum show Synthetic error: Command parse error before 'show' ( …[clipped]"
+   },
+   {
+    "kind": "gap",
+    "text": "traffic \"monitor\" has no flowOutput lines"
+   },
+   {
+    "kind": "gap",
+    "text": "key line not found among 1 selectable lines"
+   },
+   {
+    "kind": "gap",
+    "text": "debrief does not say plainly whether the diagnosis was correct (check wording)"
+   }
+  ],
+  "battery": [
+   {
+    "c": "?",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-A # ?\nSynthetic\n  diagnose             Diagnostic and troubleshooting commands\n  get                  Display runtime system and routing state\n  show                 Display configuration blocks\n  execute              Run operational tools (ping, traceroute)\n  clear                Clear terminal …[clipped]"
+   },
+   {
+    "c": "get system status",
+    "status": "ok",
+    "action": "get.system.status",
+    "out": "FGT-A # get system status\nSynthetic\nVersion: FortiGate-VM64-HV v8.0.2\nSerial-Number: FGVMXXXX00000007\nCurrent HA mode: a-p, primary"
+   },
+   {
+    "c": "get sys stat",
+    "status": "ok",
+    "action": "get.system.status",
+    "out": "FGT-A # get sys stat\nSynthetic\nVersion: FortiGate-VM64-HV v8.0.2\nSerial-Number: FGVMXXXX00000007\nCurrent HA mode: a-p, primary"
+   },
+   {
+    "c": "get system performance status",
+    "status": "ok",
+    "action": "get.system.perf",
+    "out": "FGT-A # get system performance status\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get system interface",
+    "status": "ok",
+    "action": "get.system.interface",
+    "out": "FGT-A # get system interface\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get system ha status",
+    "status": "ok",
+    "action": "get.system.ha",
+    "out": "FGT-A # get system ha status\nAdapted\nHA Health Status: OK\nModel: FortiGate-VM64-HV\nMode: HA A-P\nGroup Name: docs\nGroup ID: 7\nses_pickup: disable\noverride: disable\nConfiguration Status:\n    FGVMXXXX00000007(updated 5 seconds ago): in-sync\nFGVMXXXX00000007 chksum dump: 93 e1 51 4f f4 05 09 d6 ff 31 41 …[clipped]"
+   },
+   {
+    "c": "show firewall policy",
+    "status": "ok",
+    "action": "show.firewall.policy",
+    "out": "FGT-A # show firewall policy\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show firewall policy | grep name",
+    "status": "ok",
+    "action": "show.firewall.policy",
+    "out": "FGT-A # show firewall policy | grep name\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show firewall vip",
+    "status": "ok",
+    "action": "show.firewall.vip",
+    "out": "FGT-A # show firewall vip\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show system interface",
+    "status": "ok",
+    "action": "show.system.interface",
+    "out": "FGT-A # show system interface\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show router static",
+    "status": "ok",
+    "action": "show.router.static",
+    "out": "FGT-A # show router static\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show system global",
+    "status": "ok",
+    "action": "show.system.global",
+    "out": "FGT-A # show system global\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get router info routing-table all",
+    "status": "ok",
+    "action": "router.table.all",
+    "out": "FGT-A # get router info routing-table all\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get router info routing-table database",
+    "status": "ok",
+    "action": "router.table.database",
+    "out": "FGT-A # get router info routing-table database\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get router info routing-table details 8.8.8.8",
+    "status": "ok",
+    "action": "router.table.details",
+    "out": "FGT-A # get router info routing-table details 8.8.8.8\nSynthetic\n(no routing-table details simulated for 8.8.8.8 in this ticket)"
+   },
+   {
+    "c": "diagnose ip arp list",
+    "status": "ok",
+    "action": "ip.arp.list",
+    "out": "FGT-A # diagnose ip arp list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose ip proute match 8.8.8.8",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-A # diagnose ip proute match 8.8.8.8\nSynthetic\nerror: Command parse error before 'proute' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose ip address list",
+    "status": "ok",
+    "action": "ip.address.list",
+    "out": "FGT-A # diagnose ip address list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose ip rtcache list",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-A # diagnose ip rtcache list\nSynthetic\nerror: Command parse error before 'rtcache' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose sys session list",
+    "status": "ok",
+    "action": "sys.session.list",
+    "out": "FGT-A # diagnose sys session list\nAdapted\ntotal session 0"
+   },
+   {
+    "c": "diagnose sys session stat",
+    "status": "ok",
+    "action": "sys.session.stat",
+    "out": "FGT-A # diagnose sys session stat\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose sys session filter src 1.1.1.1",
+    "status": "ok",
+    "action": "sys.session.filter.src",
+    "out": "FGT-A # diagnose sys session filter src 1.1.1.1\nSynthetic\nSession filter set: src = 1.1.1.1"
+   },
+   {
+    "c": "diagnose sys session clear",
+    "status": "ok",
+    "action": "sys.session.clear",
+    "out": "FGT-A # diagnose sys session clear\nSynthetic\nFiltered sessions cleared."
+   },
+   {
+    "c": "diagnose firewall iprope lookup 1.1.1.1 1000 2.2.2.2 80 tcp port1",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-A # diagnose firewall iprope lookup 1.1.1.1 1000 2.2.2.2 80 tcp port1\nSynthetic\nerror: Command parse error before 'lookup' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose firewall proute list",
+    "status": "ok",
+    "action": "firewall.proute.list",
+    "out": "FGT-A # diagnose firewall proute list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose firewall ippool list",
+    "status": "ok",
+    "action": "firewall.ippool.list",
+    "out": "FGT-A # diagnose firewall ippool list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose hardware sysinfo memory",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-A # diagnose hardware sysinfo memory\nSynthetic\nerror: Command parse error before 'memory' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose hardware sysinfo conserve",
+    "status": "ok",
+    "action": "hardware.conserve",
+    "out": "FGT-A # diagnose hardware sysinfo conserve\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose sys top",
+    "status": "ok",
+    "action": "sys.top",
+    "out": "FGT-A # diagnose sys top\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose sys ha status",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-A # diagnose sys ha status\nSynthetic\nerror: Command parse error before 'status' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose sys ha checksum show",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-A # diagnose sys ha checksum show\nSynthetic\nerror: Command parse error before 'show' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose netlink interface list",
+    "status": "ok",
+    "action": "netlink.interface.list",
+    "out": "FGT-A # diagnose netlink interface list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose netlink device list",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-A # diagnose netlink device list\nSynthetic\nerror: Command parse error before 'device' (Unknown action 0)"
+   },
+   {
+    "c": "get hardware nic port1",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-A # get hardware nic port1\nSynthetic\nerror: Command parse error before 'hardware' (Unknown action 0)"
+   },
+   {
+    "c": "get system arp",
+    "status": "ok",
+    "action": "ip.arp.list",
+    "out": "FGT-A # get system arp\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get router info ospf status",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-A # get router info ospf status\nSynthetic\nerror: Command parse error before 'ospf' (Unknown action 0)"
+   },
+   {
+    "c": "get router info bgp summary",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-A # get router info bgp summary\nSynthetic\nerror: Command parse error before 'bgp' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose vpn ike gateway list",
+    "status": "ok",
+    "action": "vpn.ike.gateway.list",
+    "out": "FGT-A # diagnose vpn ike gateway list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose vpn tunnel list",
+    "status": "ok",
+    "action": "vpn.tunnel.list",
+    "out": "FGT-A # diagnose vpn tunnel list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get vpn ipsec tunnel summary",
+    "status": "ok",
+    "action": "vpn.ipsec.summary",
+    "out": "FGT-A # get vpn ipsec tunnel summary\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose test application ike 1",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-A # diagnose test application ike 1\nSynthetic\nerror: Command parse error before 'application' (Unknown action 0)"
+   },
+   {
+    "c": "execute ping 8.8.8.8",
+    "status": "ok",
+    "action": "exec.ping",
+    "out": "FGT-A # execute ping 8.8.8.8\nSynthetic\n(ping to 8.8.8.8 is not simulated in this ticket)"
+   },
+   {
+    "c": "execute traceroute 8.8.8.8",
+    "status": "ok",
+    "action": "exec.traceroute",
+    "out": "FGT-A # execute traceroute 8.8.8.8\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "execute log display",
+    "status": "ok",
+    "action": "exec.log.display",
+    "out": "FGT-A # execute log display\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "execute tac report",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-A # execute tac report\nSynthetic\nerror: Command parse error before 'tac' (Unknown action 0)"
+   },
+   {
+    "c": "execute ha manage 0",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-A # execute ha manage 0\nSynthetic\nerror: Command parse error before 'ha' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose sniffer packet any \"icmp\" 4 3",
+    "status": "ok",
+    "action": "sniffer.packet",
+    "out": "FGT-A # diagnose sniffer packet any \"icmp\" 4 3\nSynthetic\ninterfaces=[any]\nfilters=[icmp]\nSniffer armed. Click \"Generate traffic\" to capture packets, or press Ctrl+C to stop."
+   },
+   {
+    "c": "diagnose debug application ike -1",
+    "status": "ok",
+    "action": "debug.app.ike",
+    "out": "FGT-A # diagnose debug application ike -1\nSynthetic\nIKE daemon debug armed (level -1). Run 'diagnose debug enable' and generate VPN traffic."
+   },
+   {
+    "c": "diagnose debug console timestamp enable",
+    "status": "ok",
+    "action": "debug.console.timestamp.enable",
+    "out": "FGT-A # diagnose debug console timestamp enable\nSynthetic\nConsole timestamps enabled."
+   },
+   {
+    "c": "diagnose debug flow show iprope enable",
+    "status": "ok",
+    "action": "debug.flow.show.iprope.enable",
+    "out": "FGT-A # diagnose debug flow show iprope enable\nSynthetic\nShow iprope enabled."
+   },
+   {
+    "c": "diagnose debug flow filter clear",
+    "status": "ok",
+    "action": "debug.flow.filter.clear",
+    "out": "FGT-A # diagnose debug flow filter clear\nSynthetic\nFlow filter cleared."
+   },
+   {
+    "c": "diagnose debug flow filter proto 6",
+    "status": "ok",
+    "action": "debug.flow.filter.proto",
+    "out": "FGT-A # diagnose debug flow filter proto 6\nSynthetic\nFlow filter set: proto = 6"
+   },
+   {
+    "c": "diagnose debug flow filter dport 443",
+    "status": "ok",
+    "action": "debug.flow.filter.dport",
+    "out": "FGT-A # diagnose debug flow filter dport 443\nSynthetic\nFlow filter set: dport = 443"
+   },
+   {
+    "c": "diagnose debug info",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-A # diagnose debug info\nSynthetic\nerror: Command parse error before 'info' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose debug reset",
+    "status": "ok",
+    "action": "debug.reset",
+    "out": "FGT-A # diagnose debug reset\nSynthetic\nAll active debug flags stopped and reset."
+   },
+   {
+    "c": "config system interface",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-A # config system interface\nSynthetic\nerror: Command parse error before 'config' (Unknown action 0)"
+   },
+   {
+    "c": "exit",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-A # exit\nSynthetic\nerror: Command parse error before 'exit' (Unknown action 0)"
+   },
+   {
+    "c": "clear",
+    "status": "ok",
+    "action": "util.clear",
+    "out": ""
+   },
+   {
+    "c": "history",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-A # history\nSynthetic\nerror: Command parse error before 'history' (Unknown action 0)"
+   },
+   {
+    "c": "foobar",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-A # foobar\nSynthetic\nerror: Command parse error before 'foobar' (Unknown action 0)"
+   },
+   {
+    "c": "get",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-A # get\nSynthetic\nerror: Incomplete command after 'get'. Expected: system | router | vpn"
+   },
+   {
+    "c": "show",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-A # show\nSynthetic\nerror: Incomplete command after 'show'. Expected: firewall | router | system | user | webfilter | vpn"
+   },
+   {
+    "c": "diagnose",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-A # diagnose\nSynthetic\nerror: Incomplete command after 'diagnose'. Expected: debug | sniffer | sys | vpn | ip | firewall | netlink | test | hardware"
+   },
+   {
+    "c": "execute",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-A # execute\nSynthetic\nerror: Incomplete command after 'execute'. Expected: log | ping | traceroute"
+   },
+   {
+    "c": "get system status | grep Version",
+    "status": "ok",
+    "action": "get.system.status",
+    "out": "FGT-A # get system status | grep Version\nSynthetic\nVersion: FortiGate-VM64-HV v8.0.2"
+   },
+   {
+    "c": "get system status | grep nomatchxyz",
+    "status": "ok",
+    "action": "get.system.status",
+    "out": "FGT-A # get system status | grep nomatchxyz\nSynthetic\n(no lines matched grep filter)"
+   },
+   {
+    "c": "show firewall policy 999",
+    "status": "ok",
+    "action": "show.firewall.policy",
+    "out": "FGT-A # show firewall policy 999\nSynthetic\n(no firewall policy 999 simulated in this ticket)"
+   },
+   {
+    "c": "get router info routing-table details notanip",
+    "status": "invalid-arg",
+    "action": "",
+    "out": "FGT-A # get router info routing-table details notanip\nSynthetic\nerror: Invalid IPv4 address 'notanip'. Expected format like 10.10.1.50."
+   },
+   {
+    "c": "diagnose sys session list 9.9.9.9",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-A # diagnose sys session list 9.9.9.9\nSynthetic\nerror: Command parse error before '9.9.9.9' (Unknown action 0)"
+   },
+   {
+    "c": "execute ping",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-A # execute ping\nSynthetic\nerror: Incomplete command after 'execute ping'. Expected: <target> (IP address or FQDN)"
+   },
+   {
+    "c": "execute ping 999.1.1.1",
+    "status": "ok",
+    "action": "exec.ping",
+    "out": "FGT-A # execute ping 999.1.1.1\nSynthetic\n(ping to 999.1.1.1 is not simulated in this ticket)"
+   },
+   {
+    "c": "diagnose debug flow trace start 0",
+    "status": "ok",
+    "action": "debug.flow.trace.start",
+    "out": "FGT-A # diagnose debug flow trace start 0\nSynthetic\nFlow trace armed for next 10 matching packet(s)."
+   },
+   {
+    "c": "diagnose sniffer packet nosuchif \"icmp\" 4 3",
+    "status": "ok",
+    "action": "sniffer.packet",
+    "out": "FGT-A # diagnose sniffer packet nosuchif \"icmp\" 4 3\nSynthetic\ninterfaces=[nosuchif]\nfilters=[icmp]\nSniffer armed. Click \"Generate traffic\" to capture packets, or press Ctrl+C to stop."
+   }
+  ]
+ },
+ {
+  "id": "sdwan-member",
+  "code": "TKT-007",
+  "flags": [
+   {
+    "kind": "bug",
+    "text": "ticket output \"sys.sdwan.service\" unreachable: `diagnose sys sdwan service` -> FGT-BR # diagnose sys sdwan service Docs error: FortiOS 7.4.4+ syntax error (also on 8.0): …[clipped]"
+   },
+   {
+    "kind": "gap",
+    "text": "traffic \"app\" has no flowOutput lines"
+   },
+   {
+    "kind": "gap",
+    "text": "key line not found among 2 selectable lines"
+   }
+  ],
+  "battery": [
+   {
+    "c": "?",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-BR # ?\nSynthetic\n  diagnose             Diagnostic and troubleshooting commands\n  get                  Display runtime system and routing state\n  show                 Display configuration blocks\n  execute              Run operational tools (ping, traceroute)\n  clear                Clear termina …[clipped]"
+   },
+   {
+    "c": "get system status",
+    "status": "ok",
+    "action": "get.system.status",
+    "out": "FGT-BR # get system status\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get sys stat",
+    "status": "ok",
+    "action": "get.system.status",
+    "out": "FGT-BR # get sys stat\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get system performance status",
+    "status": "ok",
+    "action": "get.system.perf",
+    "out": "FGT-BR # get system performance status\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get system interface",
+    "status": "ok",
+    "action": "get.system.interface",
+    "out": "FGT-BR # get system interface\nSynthetic\nname: wan1 mode: static ip: 192.0.2.10 255.255.255.0 status: up\nname: wan2 mode: static ip: 198.51.100.10 255.255.255.0 status: up"
+   },
+   {
+    "c": "get system ha status",
+    "status": "ok",
+    "action": "get.system.ha",
+    "out": "FGT-BR # get system ha status\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show firewall policy",
+    "status": "ok",
+    "action": "show.firewall.policy",
+    "out": "FGT-BR # show firewall policy\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show firewall policy | grep name",
+    "status": "ok",
+    "action": "show.firewall.policy",
+    "out": "FGT-BR # show firewall policy | grep name\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show firewall vip",
+    "status": "ok",
+    "action": "show.firewall.vip",
+    "out": "FGT-BR # show firewall vip\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show system interface",
+    "status": "ok",
+    "action": "show.system.interface",
+    "out": "FGT-BR # show system interface\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show router static",
+    "status": "ok",
+    "action": "show.router.static",
+    "out": "FGT-BR # show router static\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show system global",
+    "status": "ok",
+    "action": "show.system.global",
+    "out": "FGT-BR # show system global\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get router info routing-table all",
+    "status": "ok",
+    "action": "router.table.all",
+    "out": "FGT-BR # get router info routing-table all\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get router info routing-table database",
+    "status": "ok",
+    "action": "router.table.database",
+    "out": "FGT-BR # get router info routing-table database\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get router info routing-table details 8.8.8.8",
+    "status": "ok",
+    "action": "router.table.details",
+    "out": "FGT-BR # get router info routing-table details 8.8.8.8\nSynthetic\n(no routing-table details simulated for 8.8.8.8 in this ticket)"
+   },
+   {
+    "c": "diagnose ip arp list",
+    "status": "ok",
+    "action": "ip.arp.list",
+    "out": "FGT-BR # diagnose ip arp list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose ip proute match 8.8.8.8",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-BR # diagnose ip proute match 8.8.8.8\nSynthetic\nerror: Command parse error before 'proute' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose ip address list",
+    "status": "ok",
+    "action": "ip.address.list",
+    "out": "FGT-BR # diagnose ip address list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose ip rtcache list",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-BR # diagnose ip rtcache list\nSynthetic\nerror: Command parse error before 'rtcache' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose sys session list",
+    "status": "ok",
+    "action": "sys.session.list",
+    "out": "FGT-BR # diagnose sys session list\nAdapted\ntotal session 0"
+   },
+   {
+    "c": "diagnose sys session stat",
+    "status": "ok",
+    "action": "sys.session.stat",
+    "out": "FGT-BR # diagnose sys session stat\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose sys session filter src 1.1.1.1",
+    "status": "ok",
+    "action": "sys.session.filter.src",
+    "out": "FGT-BR # diagnose sys session filter src 1.1.1.1\nSynthetic\nSession filter set: src = 1.1.1.1"
+   },
+   {
+    "c": "diagnose sys session clear",
+    "status": "ok",
+    "action": "sys.session.clear",
+    "out": "FGT-BR # diagnose sys session clear\nSynthetic\nFiltered sessions cleared."
+   },
+   {
+    "c": "diagnose firewall iprope lookup 1.1.1.1 1000 2.2.2.2 80 tcp port1",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-BR # diagnose firewall iprope lookup 1.1.1.1 1000 2.2.2.2 80 tcp port1\nSynthetic\nerror: Command parse error before 'lookup' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose firewall proute list",
+    "status": "ok",
+    "action": "firewall.proute.list",
+    "out": "FGT-BR # diagnose firewall proute list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose firewall ippool list",
+    "status": "ok",
+    "action": "firewall.ippool.list",
+    "out": "FGT-BR # diagnose firewall ippool list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose hardware sysinfo memory",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-BR # diagnose hardware sysinfo memory\nSynthetic\nerror: Command parse error before 'memory' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose hardware sysinfo conserve",
+    "status": "ok",
+    "action": "hardware.conserve",
+    "out": "FGT-BR # diagnose hardware sysinfo conserve\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose sys top",
+    "status": "ok",
+    "action": "sys.top",
+    "out": "FGT-BR # diagnose sys top\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose sys ha status",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-BR # diagnose sys ha status\nSynthetic\nerror: Command parse error before 'status' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose sys ha checksum show",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-BR # diagnose sys ha checksum show\nSynthetic\nerror: Command parse error before 'show' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose netlink interface list",
+    "status": "ok",
+    "action": "netlink.interface.list",
+    "out": "FGT-BR # diagnose netlink interface list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose netlink device list",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-BR # diagnose netlink device list\nSynthetic\nerror: Command parse error before 'device' (Unknown action 0)"
+   },
+   {
+    "c": "get hardware nic port1",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-BR # get hardware nic port1\nSynthetic\nerror: Command parse error before 'hardware' (Unknown action 0)"
+   },
+   {
+    "c": "get system arp",
+    "status": "ok",
+    "action": "ip.arp.list",
+    "out": "FGT-BR # get system arp\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get router info ospf status",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-BR # get router info ospf status\nSynthetic\nerror: Command parse error before 'ospf' (Unknown action 0)"
+   },
+   {
+    "c": "get router info bgp summary",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-BR # get router info bgp summary\nSynthetic\nerror: Command parse error before 'bgp' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose vpn ike gateway list",
+    "status": "ok",
+    "action": "vpn.ike.gateway.list",
+    "out": "FGT-BR # diagnose vpn ike gateway list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose vpn tunnel list",
+    "status": "ok",
+    "action": "vpn.tunnel.list",
+    "out": "FGT-BR # diagnose vpn tunnel list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get vpn ipsec tunnel summary",
+    "status": "ok",
+    "action": "vpn.ipsec.summary",
+    "out": "FGT-BR # get vpn ipsec tunnel summary\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose test application ike 1",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-BR # diagnose test application ike 1\nSynthetic\nerror: Command parse error before 'application' (Unknown action 0)"
+   },
+   {
+    "c": "execute ping 8.8.8.8",
+    "status": "ok",
+    "action": "exec.ping",
+    "out": "FGT-BR # execute ping 8.8.8.8\nSynthetic\n(ping to 8.8.8.8 is not simulated in this ticket)"
+   },
+   {
+    "c": "execute traceroute 8.8.8.8",
+    "status": "ok",
+    "action": "exec.traceroute",
+    "out": "FGT-BR # execute traceroute 8.8.8.8\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "execute log display",
+    "status": "ok",
+    "action": "exec.log.display",
+    "out": "FGT-BR # execute log display\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "execute tac report",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-BR # execute tac report\nSynthetic\nerror: Command parse error before 'tac' (Unknown action 0)"
+   },
+   {
+    "c": "execute ha manage 0",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-BR # execute ha manage 0\nSynthetic\nerror: Command parse error before 'ha' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose sniffer packet any \"icmp\" 4 3",
+    "status": "ok",
+    "action": "sniffer.packet",
+    "out": "FGT-BR # diagnose sniffer packet any \"icmp\" 4 3\nSynthetic\ninterfaces=[any]\nfilters=[icmp]\nSniffer armed. Click \"Generate traffic\" to capture packets, or press Ctrl+C to stop."
+   },
+   {
+    "c": "diagnose debug application ike -1",
+    "status": "ok",
+    "action": "debug.app.ike",
+    "out": "FGT-BR # diagnose debug application ike -1\nSynthetic\nIKE daemon debug armed (level -1). Run 'diagnose debug enable' and generate VPN traffic."
+   },
+   {
+    "c": "diagnose debug console timestamp enable",
+    "status": "ok",
+    "action": "debug.console.timestamp.enable",
+    "out": "FGT-BR # diagnose debug console timestamp enable\nSynthetic\nConsole timestamps enabled."
+   },
+   {
+    "c": "diagnose debug flow show iprope enable",
+    "status": "ok",
+    "action": "debug.flow.show.iprope.enable",
+    "out": "FGT-BR # diagnose debug flow show iprope enable\nSynthetic\nShow iprope enabled."
+   },
+   {
+    "c": "diagnose debug flow filter clear",
+    "status": "ok",
+    "action": "debug.flow.filter.clear",
+    "out": "FGT-BR # diagnose debug flow filter clear\nSynthetic\nFlow filter cleared."
+   },
+   {
+    "c": "diagnose debug flow filter proto 6",
+    "status": "ok",
+    "action": "debug.flow.filter.proto",
+    "out": "FGT-BR # diagnose debug flow filter proto 6\nSynthetic\nFlow filter set: proto = 6"
+   },
+   {
+    "c": "diagnose debug flow filter dport 443",
+    "status": "ok",
+    "action": "debug.flow.filter.dport",
+    "out": "FGT-BR # diagnose debug flow filter dport 443\nSynthetic\nFlow filter set: dport = 443"
+   },
+   {
+    "c": "diagnose debug info",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-BR # diagnose debug info\nSynthetic\nerror: Command parse error before 'info' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose debug reset",
+    "status": "ok",
+    "action": "debug.reset",
+    "out": "FGT-BR # diagnose debug reset\nSynthetic\nAll active debug flags stopped and reset."
+   },
+   {
+    "c": "config system interface",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-BR # config system interface\nSynthetic\nerror: Command parse error before 'config' (Unknown action 0)"
+   },
+   {
+    "c": "exit",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-BR # exit\nSynthetic\nerror: Command parse error before 'exit' (Unknown action 0)"
+   },
+   {
+    "c": "clear",
+    "status": "ok",
+    "action": "util.clear",
+    "out": ""
+   },
+   {
+    "c": "history",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-BR # history\nSynthetic\nerror: Command parse error before 'history' (Unknown action 0)"
+   },
+   {
+    "c": "foobar",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-BR # foobar\nSynthetic\nerror: Command parse error before 'foobar' (Unknown action 0)"
+   },
+   {
+    "c": "get",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-BR # get\nSynthetic\nerror: Incomplete command after 'get'. Expected: system | router | vpn"
+   },
+   {
+    "c": "show",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-BR # show\nSynthetic\nerror: Incomplete command after 'show'. Expected: firewall | router | system | user | webfilter | vpn"
+   },
+   {
+    "c": "diagnose",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-BR # diagnose\nSynthetic\nerror: Incomplete command after 'diagnose'. Expected: debug | sniffer | sys | vpn | ip | firewall | netlink | test | hardware"
+   },
+   {
+    "c": "execute",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-BR # execute\nSynthetic\nerror: Incomplete command after 'execute'. Expected: log | ping | traceroute"
+   },
+   {
+    "c": "get system status | grep Version",
+    "status": "ok",
+    "action": "get.system.status",
+    "out": "FGT-BR # get system status | grep Version\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get system status | grep nomatchxyz",
+    "status": "ok",
+    "action": "get.system.status",
+    "out": "FGT-BR # get system status | grep nomatchxyz\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show firewall policy 999",
+    "status": "ok",
+    "action": "show.firewall.policy",
+    "out": "FGT-BR # show firewall policy 999\nSynthetic\n(no firewall policy 999 simulated in this ticket)"
+   },
+   {
+    "c": "get router info routing-table details notanip",
+    "status": "invalid-arg",
+    "action": "",
+    "out": "FGT-BR # get router info routing-table details notanip\nSynthetic\nerror: Invalid IPv4 address 'notanip'. Expected format like 10.10.1.50."
+   },
+   {
+    "c": "diagnose sys session list 9.9.9.9",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-BR # diagnose sys session list 9.9.9.9\nSynthetic\nerror: Command parse error before '9.9.9.9' (Unknown action 0)"
+   },
+   {
+    "c": "execute ping",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-BR # execute ping\nSynthetic\nerror: Incomplete command after 'execute ping'. Expected: <target> (IP address or FQDN)"
+   },
+   {
+    "c": "execute ping 999.1.1.1",
+    "status": "ok",
+    "action": "exec.ping",
+    "out": "FGT-BR # execute ping 999.1.1.1\nSynthetic\n(ping to 999.1.1.1 is not simulated in this ticket)"
+   },
+   {
+    "c": "diagnose debug flow trace start 0",
+    "status": "ok",
+    "action": "debug.flow.trace.start",
+    "out": "FGT-BR # diagnose debug flow trace start 0\nSynthetic\nFlow trace armed for next 10 matching packet(s)."
+   },
+   {
+    "c": "diagnose sniffer packet nosuchif \"icmp\" 4 3",
+    "status": "ok",
+    "action": "sniffer.packet",
+    "out": "FGT-BR # diagnose sniffer packet nosuchif \"icmp\" 4 3\nSynthetic\ninterfaces=[nosuchif]\nfilters=[icmp]\nSniffer armed. Click \"Generate traffic\" to capture packets, or press Ctrl+C to stop."
+   }
+  ]
+ },
+ {
+  "id": "ipsec-phase1",
+  "code": "TKT-008",
+  "flags": [
+   {
+    "kind": "bug",
+    "text": "explorer crashed: locator.click: Timeout 4000ms exceeded."
+   }
+  ],
+  "battery": []
+ },
+ {
+  "id": "vip-unreachable",
+  "code": "TKT-009",
+  "flags": [],
+  "battery": [
+   {
+    "c": "?",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-DC # ?\nSynthetic\n  diagnose             Diagnostic and troubleshooting commands\n  get                  Display runtime system and routing state\n  show                 Display configuration blocks\n  execute              Run operational tools (ping, traceroute)\n  clear                Clear termina …[clipped]"
+   },
+   {
+    "c": "get system status",
+    "status": "ok",
+    "action": "get.system.status",
+    "out": "FGT-DC # get system status\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get sys stat",
+    "status": "ok",
+    "action": "get.system.status",
+    "out": "FGT-DC # get sys stat\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get system performance status",
+    "status": "ok",
+    "action": "get.system.perf",
+    "out": "FGT-DC # get system performance status\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get system interface",
+    "status": "ok",
+    "action": "get.system.interface",
+    "out": "FGT-DC # get system interface\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get system ha status",
+    "status": "ok",
+    "action": "get.system.ha",
+    "out": "FGT-DC # get system ha status\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show firewall policy",
+    "status": "ok",
+    "action": "show.firewall.policy",
+    "out": "FGT-DC # show firewall policy\nSynthetic\nconfig firewall policy\n    edit 12\n        set name \"Publish-Web\"\n        set srcintf \"wan1\"\n        set dstintf \"dmz\"\n        set action accept\n        set srcaddr \"all\"\n        set dstaddr \"SRV_172.16.1.20\"\n        set schedule \"always\"\n        set service \" …[clipped]"
+   },
+   {
+    "c": "show firewall policy | grep name",
+    "status": "ok",
+    "action": "show.firewall.policy",
+    "out": "FGT-DC # show firewall policy | grep name\nSynthetic\n        set name \"Publish-Web\""
+   },
+   {
+    "c": "show firewall vip",
+    "status": "ok",
+    "action": "show.firewall.vip",
+    "out": "FGT-DC # show firewall vip\nSynthetic\nconfig firewall vip\n    edit \"VIP-Web\"\n        set extip 198.51.100.10\n        set mappedip \"172.16.1.20\"\n        set extintf \"wan1\"\n    next\nend"
+   },
+   {
+    "c": "show system interface",
+    "status": "ok",
+    "action": "show.system.interface",
+    "out": "FGT-DC # show system interface\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show router static",
+    "status": "ok",
+    "action": "show.router.static",
+    "out": "FGT-DC # show router static\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show system global",
+    "status": "ok",
+    "action": "show.system.global",
+    "out": "FGT-DC # show system global\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get router info routing-table all",
+    "status": "ok",
+    "action": "router.table.all",
+    "out": "FGT-DC # get router info routing-table all\nSynthetic\nRouting table for VRF=0\nS*      0.0.0.0/0 [10/0] via 198.51.100.1, wan1\nC       172.16.1.0/24 is directly connected, dmz\nC       198.51.100.0/24 is directly connected, wan1"
+   },
+   {
+    "c": "get router info routing-table database",
+    "status": "ok",
+    "action": "router.table.database",
+    "out": "FGT-DC # get router info routing-table database\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get router info routing-table details 8.8.8.8",
+    "status": "ok",
+    "action": "router.table.details",
+    "out": "FGT-DC # get router info routing-table details 8.8.8.8\nSynthetic\n(no routing-table details simulated for 8.8.8.8 in this ticket)"
+   },
+   {
+    "c": "diagnose ip arp list",
+    "status": "ok",
+    "action": "ip.arp.list",
+    "out": "FGT-DC # diagnose ip arp list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose ip proute match 8.8.8.8",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-DC # diagnose ip proute match 8.8.8.8\nSynthetic\nerror: Command parse error before 'proute' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose ip address list",
+    "status": "ok",
+    "action": "ip.address.list",
+    "out": "FGT-DC # diagnose ip address list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose ip rtcache list",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-DC # diagnose ip rtcache list\nSynthetic\nerror: Command parse error before 'rtcache' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose sys session list",
+    "status": "ok",
+    "action": "sys.session.list",
+    "out": "FGT-DC # diagnose sys session list\nAdapted\ntotal session 0"
+   },
+   {
+    "c": "diagnose sys session stat",
+    "status": "ok",
+    "action": "sys.session.stat",
+    "out": "FGT-DC # diagnose sys session stat\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose sys session filter src 1.1.1.1",
+    "status": "ok",
+    "action": "sys.session.filter.src",
+    "out": "FGT-DC # diagnose sys session filter src 1.1.1.1\nSynthetic\nSession filter set: src = 1.1.1.1"
+   },
+   {
+    "c": "diagnose sys session clear",
+    "status": "ok",
+    "action": "sys.session.clear",
+    "out": "FGT-DC # diagnose sys session clear\nSynthetic\nFiltered sessions cleared."
+   },
+   {
+    "c": "diagnose firewall iprope lookup 1.1.1.1 1000 2.2.2.2 80 tcp port1",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-DC # diagnose firewall iprope lookup 1.1.1.1 1000 2.2.2.2 80 tcp port1\nSynthetic\nerror: Command parse error before 'lookup' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose firewall proute list",
+    "status": "ok",
+    "action": "firewall.proute.list",
+    "out": "FGT-DC # diagnose firewall proute list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose firewall ippool list",
+    "status": "ok",
+    "action": "firewall.ippool.list",
+    "out": "FGT-DC # diagnose firewall ippool list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose hardware sysinfo memory",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-DC # diagnose hardware sysinfo memory\nSynthetic\nerror: Command parse error before 'memory' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose hardware sysinfo conserve",
+    "status": "ok",
+    "action": "hardware.conserve",
+    "out": "FGT-DC # diagnose hardware sysinfo conserve\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose sys top",
+    "status": "ok",
+    "action": "sys.top",
+    "out": "FGT-DC # diagnose sys top\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose sys ha status",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-DC # diagnose sys ha status\nSynthetic\nerror: Command parse error before 'status' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose sys ha checksum show",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-DC # diagnose sys ha checksum show\nSynthetic\nerror: Command parse error before 'show' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose netlink interface list",
+    "status": "ok",
+    "action": "netlink.interface.list",
+    "out": "FGT-DC # diagnose netlink interface list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose netlink device list",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-DC # diagnose netlink device list\nSynthetic\nerror: Command parse error before 'device' (Unknown action 0)"
+   },
+   {
+    "c": "get hardware nic port1",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-DC # get hardware nic port1\nSynthetic\nerror: Command parse error before 'hardware' (Unknown action 0)"
+   },
+   {
+    "c": "get system arp",
+    "status": "ok",
+    "action": "ip.arp.list",
+    "out": "FGT-DC # get system arp\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get router info ospf status",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-DC # get router info ospf status\nSynthetic\nerror: Command parse error before 'ospf' (Unknown action 0)"
+   },
+   {
+    "c": "get router info bgp summary",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-DC # get router info bgp summary\nSynthetic\nerror: Command parse error before 'bgp' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose vpn ike gateway list",
+    "status": "ok",
+    "action": "vpn.ike.gateway.list",
+    "out": "FGT-DC # diagnose vpn ike gateway list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose vpn tunnel list",
+    "status": "ok",
+    "action": "vpn.tunnel.list",
+    "out": "FGT-DC # diagnose vpn tunnel list\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get vpn ipsec tunnel summary",
+    "status": "ok",
+    "action": "vpn.ipsec.summary",
+    "out": "FGT-DC # get vpn ipsec tunnel summary\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "diagnose test application ike 1",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-DC # diagnose test application ike 1\nSynthetic\nerror: Command parse error before 'application' (Unknown action 0)"
+   },
+   {
+    "c": "execute ping 8.8.8.8",
+    "status": "ok",
+    "action": "exec.ping",
+    "out": "FGT-DC # execute ping 8.8.8.8\nSynthetic\n(ping to 8.8.8.8 is not simulated in this ticket)"
+   },
+   {
+    "c": "execute traceroute 8.8.8.8",
+    "status": "ok",
+    "action": "exec.traceroute",
+    "out": "FGT-DC # execute traceroute 8.8.8.8\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "execute log display",
+    "status": "ok",
+    "action": "exec.log.display",
+    "out": "FGT-DC # execute log display\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "execute tac report",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-DC # execute tac report\nSynthetic\nerror: Command parse error before 'tac' (Unknown action 0)"
+   },
+   {
+    "c": "execute ha manage 0",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-DC # execute ha manage 0\nSynthetic\nerror: Command parse error before 'ha' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose sniffer packet any \"icmp\" 4 3",
+    "status": "ok",
+    "action": "sniffer.packet",
+    "out": "FGT-DC # diagnose sniffer packet any \"icmp\" 4 3\nSynthetic\ninterfaces=[any]\nfilters=[icmp]\nSniffer armed. Click \"Generate traffic\" to capture packets, or press Ctrl+C to stop."
+   },
+   {
+    "c": "diagnose debug application ike -1",
+    "status": "ok",
+    "action": "debug.app.ike",
+    "out": "FGT-DC # diagnose debug application ike -1\nSynthetic\nIKE daemon debug armed (level -1). Run 'diagnose debug enable' and generate VPN traffic."
+   },
+   {
+    "c": "diagnose debug console timestamp enable",
+    "status": "ok",
+    "action": "debug.console.timestamp.enable",
+    "out": "FGT-DC # diagnose debug console timestamp enable\nSynthetic\nConsole timestamps enabled."
+   },
+   {
+    "c": "diagnose debug flow show iprope enable",
+    "status": "ok",
+    "action": "debug.flow.show.iprope.enable",
+    "out": "FGT-DC # diagnose debug flow show iprope enable\nSynthetic\nShow iprope enabled."
+   },
+   {
+    "c": "diagnose debug flow filter clear",
+    "status": "ok",
+    "action": "debug.flow.filter.clear",
+    "out": "FGT-DC # diagnose debug flow filter clear\nSynthetic\nFlow filter cleared."
+   },
+   {
+    "c": "diagnose debug flow filter proto 6",
+    "status": "ok",
+    "action": "debug.flow.filter.proto",
+    "out": "FGT-DC # diagnose debug flow filter proto 6\nSynthetic\nFlow filter set: proto = 6"
+   },
+   {
+    "c": "diagnose debug flow filter dport 443",
+    "status": "ok",
+    "action": "debug.flow.filter.dport",
+    "out": "FGT-DC # diagnose debug flow filter dport 443\nSynthetic\nFlow filter set: dport = 443"
+   },
+   {
+    "c": "diagnose debug info",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-DC # diagnose debug info\nSynthetic\nerror: Command parse error before 'info' (Unknown action 0)"
+   },
+   {
+    "c": "diagnose debug reset",
+    "status": "ok",
+    "action": "debug.reset",
+    "out": "FGT-DC # diagnose debug reset\nSynthetic\nAll active debug flags stopped and reset."
+   },
+   {
+    "c": "config system interface",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-DC # config system interface\nSynthetic\nerror: Command parse error before 'config' (Unknown action 0)"
+   },
+   {
+    "c": "exit",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-DC # exit\nSynthetic\nerror: Command parse error before 'exit' (Unknown action 0)"
+   },
+   {
+    "c": "clear",
+    "status": "ok",
+    "action": "util.clear",
+    "out": ""
+   },
+   {
+    "c": "history",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-DC # history\nSynthetic\nerror: Command parse error before 'history' (Unknown action 0)"
+   },
+   {
+    "c": "foobar",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-DC # foobar\nSynthetic\nerror: Command parse error before 'foobar' (Unknown action 0)"
+   },
+   {
+    "c": "get",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-DC # get\nSynthetic\nerror: Incomplete command after 'get'. Expected: system | router | vpn"
+   },
+   {
+    "c": "show",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-DC # show\nSynthetic\nerror: Incomplete command after 'show'. Expected: firewall | router | system | user | webfilter | vpn"
+   },
+   {
+    "c": "diagnose",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-DC # diagnose\nSynthetic\nerror: Incomplete command after 'diagnose'. Expected: debug | sniffer | sys | vpn | ip | firewall | netlink | test | hardware"
+   },
+   {
+    "c": "execute",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-DC # execute\nSynthetic\nerror: Incomplete command after 'execute'. Expected: log | ping | traceroute"
+   },
+   {
+    "c": "get system status | grep Version",
+    "status": "ok",
+    "action": "get.system.status",
+    "out": "FGT-DC # get system status | grep Version\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "get system status | grep nomatchxyz",
+    "status": "ok",
+    "action": "get.system.status",
+    "out": "FGT-DC # get system status | grep nomatchxyz\nSynthetic\n(no output simulated for this command in this ticket)"
+   },
+   {
+    "c": "show firewall policy 999",
+    "status": "ok",
+    "action": "show.firewall.policy",
+    "out": "FGT-DC # show firewall policy 999\nSynthetic\n(no firewall policy 999 simulated in this ticket)"
+   },
+   {
+    "c": "get router info routing-table details notanip",
+    "status": "invalid-arg",
+    "action": "",
+    "out": "FGT-DC # get router info routing-table details notanip\nSynthetic\nerror: Invalid IPv4 address 'notanip'. Expected format like 10.10.1.50."
+   },
+   {
+    "c": "diagnose sys session list 9.9.9.9",
+    "status": "unknown",
+    "action": "",
+    "out": "FGT-DC # diagnose sys session list 9.9.9.9\nSynthetic\nerror: Command parse error before '9.9.9.9' (Unknown action 0)"
+   },
+   {
+    "c": "execute ping",
+    "status": "incomplete",
+    "action": "",
+    "out": "FGT-DC # execute ping\nSynthetic\nerror: Incomplete command after 'execute ping'. Expected: <target> (IP address or FQDN)"
+   },
+   {
+    "c": "execute ping 999.1.1.1",
+    "status": "ok",
+    "action": "exec.ping",
+    "out": "FGT-DC # execute ping 999.1.1.1\nSynthetic\n(ping to 999.1.1.1 is not simulated in this ticket)"
+   },
+   {
+    "c": "diagnose debug flow trace start 0",
+    "status": "ok",
+    "action": "debug.flow.trace.start",
+    "out": "FGT-DC # diagnose debug flow trace start 0\nSynthetic\nFlow trace armed for next 10 matching packet(s)."
+   },
+   {
+    "c": "diagnose sniffer packet nosuchif \"icmp\" 4 3",
+    "status": "ok",
+    "action": "sniffer.packet",
+    "out": "FGT-DC # diagnose sniffer packet nosuchif \"icmp\" 4 3\nSynthetic\ninterfaces=[nosuchif]\nfilters=[icmp]\nSniffer armed. Click \"Generate traffic\" to capture packets, or press Ctrl+C to stop."
+   }
+  ]
+ },
+ {
+  "id": "ldap-group",
+  "code": "TKT-010",
+  "flags": [
+   {
+    "kind": "bug",
+    "text": "explorer crashed: locator.click: Timeout 4000ms exceeded."
+   }
+  ],
+  "battery": []
+ },
+ {
+  "id": "https-warning",
+  "code": "TKT-011",
+  "flags": [
+   {
+    "kind": "bug",
+    "text": "explorer crashed: locator.click: Timeout 4000ms exceeded."
+   }
+  ],
+  "battery": []
+ },
+ {
+  "id": "webfilter-block",
+  "code": "TKT-012",
+  "flags": [
+   {
+    "kind": "bug",
+    "text": "explorer crashed: locator.click: Timeout 4000ms exceeded."
+   }
+  ],
+  "battery": []
+ }
+]

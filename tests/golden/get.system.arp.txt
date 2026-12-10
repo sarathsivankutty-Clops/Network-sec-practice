@@ -1,0 +1,5 @@
+SOURCE: https://docs.fortinet.com/document/fortigate/8.0.3/administration-guide/473534/arp-table | TIER: docs | VERSION: 8.0.3 | CHECKED80: yes
+Address           Age(min)   Hardware Addr      Interface
+10.10.1.3         1          50:b7:c3:75:ea:dd internal7
+192.168.0.190     0          28:f1:0e:03:2a:97 wan1
+192.168.0.97      0          f4:f2:6d:37:b0:99 wan1

@@ -1,0 +1,8 @@
+SOURCE: https://docs.fortinet.com/document/fortigate/7.4.1/administration-guide/275719/cellular-interface-support-for-ipv6-new | TIER: docs | VERSION: 7.4.1 | CHECKED80: no
+IP=192.168.2.111->192.168.2.111/255.255.255.0 index=5 devname=wan
+IP=127.0.0.1->127.0.0.1/255.0.0.0 index=13 devname=root
+IP=169.254.1.1->169.254.1.1/255.255.255.0 index=17 devname=fortilink
+IP=192.168.1.99->192.168.1.99/255.255.255.0 index=18 devname=lan
+IP=127.0.0.1->127.0.0.1/255.0.0.0 index=19 devname=vsys_ha
+IP=127.0.0.1->127.0.0.1/255.0.0.0 index=21 devname=vsys_fgfm
+IP=10.34.139.21->10.34.139.21/255.255.255.255 index=23 devname=wwan
