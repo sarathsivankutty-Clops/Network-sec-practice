@@ -3,19 +3,12 @@
 // Windows command prompt over the shared network model.
 
 const { loadCatalog } = require('../catalog.js');
-const { real, approximate, notSimulated, isAddress, maskOf } = require('./common.js');
+const { real, approximate, notSimulated, isAddress, maskOf, networkOf, bitsOf, macOf, lookup } = require('./common.js');
 
 const NIC = 'Ethernet0';
 
-const macOf = (name) => {
-  let seed = [...name].reduce((n, c) => (n * 33 + c.charCodeAt(0)) >>> 0, 5381);
-  const parts = ['00', '0C', '29'];
-  for (let i = 0; i < 3; i += 1) {
-    parts.push((seed & 255).toString(16).padStart(2, '0').toUpperCase());
-    seed >>>= 8;
-  }
-  return parts.join('-');
-};
+const SERVER_ONLY = /^Get-(Dhcp|DnsServer)/;
+const dashed = (name) => macOf(name).toUpperCase().replace(/:/g, '-');
 
 module.exports = function createWindows(network, device) {
   const catalog = loadCatalog('windows');
@@ -33,7 +26,7 @@ module.exports = function createWindows(network, device) {
     }
     const lease = network.dhcp(device);
     return lease.ok
-      ? { dhcp: true, apipa: false, ip: lease.ip, mask: lease.mask, gateway: lease.gateway }
+      ? { dhcp: true, apipa: false, ip: lease.ip, mask: lease.mask, gateway: lease.gateway, dns: lease.dns }
       : { dhcp: true, apipa: true, ip: lease.ip, mask: '255.255.0.0', gateway: '' };
   }
 
@@ -63,10 +56,11 @@ module.exports = function createWindows(network, device) {
       '', `Ethernet adapter ${NIC}:`, '',
       field('Connection-specific DNS Suffix  .', ''),
       field('Description . . . . . . . . . . .', 'Intel(R) 82574L Gigabit Network Connection'),
-      field('Physical Address. . . . . . . . .', macOf(device)),
+      field('Physical Address. . . . . . . . .', dashed(device)),
       field('DHCP Enabled. . . . . . . . . . .', a.dhcp ? 'Yes' : 'No'),
       field('Autoconfiguration Enabled . . . .', 'Yes'),
       ...addressLines(a, '(Preferred)'),
+      ...(a.dns ? [field('DNS Servers . . . . . . . . . . .', a.dns)] : []),
     ]);
     // Only the layout without a lease has a documented sample.
     return a.apipa ? real(lines) : approximate(lines);
@@ -100,16 +94,104 @@ module.exports = function createWindows(network, device) {
       ...(ok ? ['Approximate round trip times in milli-seconds:', '    Minimum = 0ms, Maximum = 0ms, Average = 0ms'] : [])]);
   }
 
-  const HANDLERS = { ipconfig, ping };
+  const targetOf = (args) => args.find((a) => !/^[-/]/.test(a));
+
+  function nslookup([name, server]) {
+    if (!name) return notSimulated();
+    const answer = lookup(network, device, name, server);
+    if (!answer.answered) return approximate(['DNS request timed out.', '    timeout was 2 seconds.', `*** Request to ${answer.server || 'UnKnown'} timed-out`]);
+    const head = ['Server:  UnKnown', `Address:  ${answer.server}`, ''];
+    return approximate(answer.ip
+      ? [...head, `Name:    ${name}`, `Address:  ${answer.ip}`, '']
+      : [...head, `*** UnKnown can't find ${name}: Non-existent domain`]);
+  }
+
+  function tracert(args) {
+    const name = targetOf(args);
+    const target = name && (isAddress(name) ? name : lookup(network, device, name).ip);
+    if (!target) return approximate([`Unable to resolve target system name ${name || ''}.`]);
+    const { ok, hops } = network.ping(device, target);
+    const row = (n, rest) => `${String(n).padStart(3)}    ${rest}`;
+    return approximate(['', `Tracing route to ${target} over a maximum of 30 hops`, '',
+      ...hops.map((h, i) => row(i + 1, `<1 ms    <1 ms    <1 ms  ${h.ip}`)),
+      ...(ok ? [] : [row(hops.length + 1, '*        *        *     Request timed out.')]),
+      '', 'Trace complete.']);
+  }
+
+  // Neighbors on the same segment that answer.
+  function neighbors() {
+    const mine = address();
+    if (mine.apipa) return [];
+    const bits = bitsOf(mine.mask);
+    return network.deviceNames().filter((n) => n !== device)
+      .flatMap((n) => network.addresses(n).map((a) => ({ ...a, device: n })))
+      .filter((a) => networkOf(a.ip, bits) === networkOf(mine.ip, bits) && network.ping(device, a.ip).ok);
+  }
+
+  function arp([option]) {
+    if (option !== '-a') return notSimulated();
+    return approximate(['', `Interface: ${address().ip} --- 0xb`, '  Internet Address      Physical Address      Type',
+      ...neighbors().map((n) => `  ${n.ip.padEnd(22)}${dashed(n.device).toLowerCase().padEnd(22)}dynamic`)]);
+  }
+
+  function route([verb = '']) {
+    if (verb.toLowerCase() !== 'print') return notSimulated();
+    const a = address();
+    const row = (net, mask, gateway) => `${net.padStart(17)}${mask.padStart(17)}${gateway.padStart(17)}${a.ip.padStart(17)}`;
+    return approximate(['IPv4 Route Table', '===========================================================================', 'Active Routes:',
+      'Network Destination        Netmask          Gateway       Interface',
+      ...(a.gateway ? [row('0.0.0.0', '0.0.0.0', a.gateway)] : []),
+      row(networkOf(a.ip, bitsOf(a.mask)), a.mask, 'On-link'),
+      '===========================================================================']);
+  }
+
+  function netIpAddress() {
+    const a = address();
+    return approximate(['', `IPAddress         : ${a.ip}`, `InterfaceAlias    : ${NIC}`, 'AddressFamily     : IPv4',
+      `PrefixLength      : ${bitsOf(a.mask)}`, `PrefixOrigin      : ${a.apipa ? 'WellKnown' : a.dhcp ? 'Dhcp' : 'Manual'}`, '']);
+  }
+
+  function testNetConnection(args) {
+    const name = targetOf(args);
+    const target = name && (isAddress(name) ? name : lookup(network, device, name).ip);
+    if (!target) return approximate([`WARNING: Name resolution of ${name || ''} failed`]);
+    return approximate(['', `ComputerName     : ${name}`, `RemoteAddress    : ${target}`, `InterfaceAlias   : ${NIC}`,
+      `SourceAddress    : ${address().ip}`, `PingSucceeded    : ${network.ping(device, target).ok ? 'True' : 'False'}`, '']);
+  }
+
+  function scopeStatistics() {
+    const scopes = network.config(device).dhcpScopes || [];
+    return approximate(['', 'ScopeId         Free  InUse  Reserved', '-------         ----  -----  --------',
+      ...scopes.map((s) => {
+        const used = network.deviceNames().filter((n) => Object.values(network.config(n).interfaces).some((i) => i.dhcp))
+          .filter((n) => network.dhcp(n).ip === s.start).length;
+        return `${s.subnet.split('/')[0].padEnd(16)}${String(200 - used).padEnd(6)}${String(used).padEnd(7)}0`;
+      }), '']);
+  }
+
+  function dnsRecords() {
+    const records = network.config(device).records || {};
+    return approximate(['', 'HostName   RecordType  RecordData', '--------   ----------  ----------',
+      ...Object.entries(records).map(([name, ip]) => `${name.split('.')[0].padEnd(11)}A           ${ip}`), '']);
+  }
+
+  const HANDLERS = {
+    ipconfig, ping, nslookup, tracert, arp, route,
+    'Get-NetIPAddress': netIpAddress,
+    'Test-NetConnection': testNetConnection,
+    'Get-DhcpServerv4ScopeStatistics': scopeStatistics,
+    'Get-DnsServerResourceRecord': dnsRecords,
+  };
 
   function run(line) {
     if (!line.trim()) return real();
     const found = catalog.resolve(line);
-    if (found.status !== 'known') {
+    if (found.status !== 'known' || (kind === 'pc' && SERVER_ONLY.test(found.command))) {
       return real([`'${line.trim().split(/\s+/)[0]}' is not recognized as an internal or external command,`,
         'operable program or batch file.', '']);
     }
-    return HANDLERS[found.command] ? HANDLERS[found.command](found.args) : notSimulated();
+    if (!HANDLERS[found.command] || found.args.includes('/?')) return notSimulated();
+    return HANDLERS[found.command](found.args);
   }
 
   return { prompt, run, help: catalog.help, complete: catalog.complete };

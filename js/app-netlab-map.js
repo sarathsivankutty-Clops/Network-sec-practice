@@ -30,7 +30,8 @@
       return svg('line', { class: 'nl-link', x1: from.x, y1: from.y, x2: to.x, y2: to.y });
     });
     const nodes = view.devices.map((d) => {
-      const group = svg('g', { class: 'nl-node', transform: `translate(${d.x},${d.y})`, tabindex: '0', role: 'button', 'aria-label': `Open CLI of ${d.name}` });
+      const hasCli = d.os !== 'none';
+      const group = svg('g', { class: 'nl-node', transform: `translate(${d.x},${d.y})`, ...(hasCli ? { tabindex: '0', role: 'button', 'aria-label': `Open CLI of ${d.name}` } : {}) });
       group.dataset.name = d.name;
       group.innerHTML = GLYPHS[d.kind] || GLYPHS.pc;
       const label = svg('text', { y: 38 });
@@ -39,6 +40,7 @@
       const show = () => { tip.textContent = describe(d); };
       group.addEventListener('mouseenter', show);
       group.addEventListener('focus', show);
+      if (!hasCli) { group.classList.add('nl-nocli'); return group; }
       group.addEventListener('click', () => onOpen(d.name));
       group.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(d.name); }

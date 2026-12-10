@@ -214,3 +214,32 @@ test('a lost run offers to start again', async ({ page }) => {
   await expect(page.locator('.nl')).toContainText('Select a device');
   page.problems.length = 0; // the browser logs the 404 itself
 });
+
+test('FortiGate pages long output and its sniffer ends with Ctrl+C', async ({ page }) => {
+  await start(page);
+  await node(page, 'FGT-HQ').click();
+  await type(page, 'get system status');
+  await expect(output(page)).toContainText('--More--');
+  await expect(output(page)).not.toContainText('System time');
+  await cli(page).press('Space');
+  await expect(output(page)).toContainText('System time');
+  await expect(output(page)).not.toContainText('--More--');
+  await type(page, 'get system status');
+  await expect(output(page)).toContainText('--More--');
+  await cli(page).press('q');
+  await expect(output(page)).not.toContainText('--More--');
+  await expect(cli(page)).toHaveValue('');
+  await type(page, "diagnose sniffer packet any 'icmp' 4");
+  await cli(page).press('Control+c');
+  await expect(output(page)).toContainText('packets received by filter');
+});
+
+test('the Linux host has a terminal and the provider cloud does not', async ({ page }) => {
+  await start(page);
+  await node(page, 'LOG01').click();
+  await type(page, 'ip a | grep inet');
+  await expect(output(page)).toContainText('10.1.50.20/24');
+  await expect(page.locator('.nl-console')).toHaveAttribute('data-os', 'linux');
+  await expect(node(page, 'ISP')).toHaveCount(0);
+  await expect(page.locator('.nl-node[data-name="ISP"]')).toBeVisible();
+});

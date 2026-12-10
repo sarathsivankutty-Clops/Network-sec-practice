@@ -1,31 +1,64 @@
 {
   "id": "t1",
   "devices": {
-    "PC-HR": { "os": "windows", "kind": "pc", "x": 90, "y": 60, "interfaces": { "eth0": { "dhcp": true } } },
+    "PC-HR": { "os": "windows", "kind": "pc", "x": 90, "y": 80, "interfaces": { "eth0": { "dhcp": true } } },
     "PC-FIN": { "os": "windows", "kind": "pc", "x": 90, "y": 210, "interfaces": { "eth0": { "dhcp": true } } },
-    "ACC-SW2": { "os": "ios", "kind": "switch", "x": 320, "y": 135, "interfaces": {
+    "ACC-SW2": { "os": "ios", "kind": "switch", "x": 320, "y": 145, "interfaces": {
       "Gi0/5": { "mode": "access", "vlan": 20 },
       "Gi0/6": { "mode": "access", "vlan": 10 },
       "Gi0/24": { "mode": "trunk", "allowed": [10, 20, 50] }
     } },
-    "CORE-SW1": { "os": "ios", "kind": "switch", "x": 560, "y": 135, "interfaces": {
+    "CORE-SW1": { "os": "ios", "kind": "switch", "x": 560, "y": 145, "interfaces": {
       "Gi0/1": { "mode": "trunk", "allowed": [10, 20, 50] },
       "Gi0/10": { "mode": "access", "vlan": 50 },
+      "Gi0/11": { "mode": "access", "vlan": 50 },
+      "Gi0/23": { "ip": "10.1.254.2/30" },
       "Vlan10": { "ip": "10.1.10.1/24", "helpers": ["10.1.50.10"] },
       "Vlan20": { "ip": "10.1.20.1/24", "helpers": ["10.1.50.10"] },
       "Vlan50": { "ip": "10.1.50.1/24", "helpers": [] }
+    },
+      "routes": [{ "dst": "0.0.0.0/0", "via": "10.1.254.1" }] },
+    "FGT-HQ": { "os": "fortios", "kind": "firewall", "x": 560, "y": 40, "interfaces": {
+      "port1": { "ip": "10.1.253.2/30" },
+      "port2": { "ip": "10.1.254.1/30" }
+    },
+      "routes": [{ "dst": "0.0.0.0/0", "via": "10.1.253.1" }, { "dst": "10.1.0.0/16", "via": "10.1.254.2" }],
+      "policies": [{ "id": 1, "name": "LAN-to-WAN", "srcintf": ["port2"], "dstintf": ["port1"], "action": "accept", "nat": false }] },
+    "RTR-EDGE": { "os": "ios", "kind": "router", "x": 350, "y": 40, "interfaces": {
+      "Gi0/0": { "ip": "198.51.100.2/30", "nat": "outside" },
+      "Gi0/1": { "ip": "10.1.253.1/30", "nat": "inside" }
+    },
+      "routes": [{ "dst": "0.0.0.0/0", "via": "198.51.100.1" }, { "dst": "10.1.0.0/16", "via": "10.1.253.2" }],
+      "natOverload": true },
+    "ISP": { "os": "none", "kind": "cloud", "x": 160, "y": 25, "interfaces": {
+      "eth0": { "ip": "198.51.100.1/30" },
+      "lo0": { "ip": "8.8.8.8/32" }
     } },
-    "DC01": { "os": "windows", "kind": "server", "x": 800, "y": 135,
+    "DC01": { "os": "windows", "kind": "server", "x": 790, "y": 80,
       "interfaces": { "eth0": { "ip": "10.1.50.10/24", "gateway": "10.1.50.1" } },
+      "dns": ["10.1.50.10"],
+      "records": { "dc01.corp.local": "10.1.50.10", "log01.corp.local": "10.1.50.20" },
+      "services": { "dns": { "proto": "udp", "port": 53, "running": true } },
       "dhcpScopes": [
-        { "subnet": "10.1.10.0/24", "start": "10.1.10.50", "gateway": "10.1.10.1" },
-        { "subnet": "10.1.20.0/24", "start": "10.1.20.50", "gateway": "10.1.20.1" }
-      ] }
+        { "subnet": "10.1.10.0/24", "start": "10.1.10.50", "gateway": "10.1.10.1", "dns": "10.1.50.10" },
+        { "subnet": "10.1.20.0/24", "start": "10.1.20.50", "gateway": "10.1.20.1", "dns": "10.1.50.10" }
+      ] },
+    "LOG01": { "os": "linux", "kind": "server", "x": 790, "y": 180,
+      "interfaces": { "eth0": { "ip": "10.1.50.20/24", "gateway": "10.1.50.1" } },
+      "dns": ["10.1.50.10"],
+      "services": {
+        "ssh": { "proto": "tcp", "port": 22, "running": true },
+        "rsyslog": { "proto": "udp", "port": 514, "running": true }
+      } }
   },
   "links": [
     ["PC-HR:eth0", "ACC-SW2:Gi0/5"],
     ["PC-FIN:eth0", "ACC-SW2:Gi0/6"],
     ["ACC-SW2:Gi0/24", "CORE-SW1:Gi0/1"],
-    ["DC01:eth0", "CORE-SW1:Gi0/10"]
+    ["DC01:eth0", "CORE-SW1:Gi0/10"],
+    ["LOG01:eth0", "CORE-SW1:Gi0/11"],
+    ["CORE-SW1:Gi0/23", "FGT-HQ:port2"],
+    ["FGT-HQ:port1", "RTR-EDGE:Gi0/1"],
+    ["RTR-EDGE:Gi0/0", "ISP:eth0"]
   ]
 }

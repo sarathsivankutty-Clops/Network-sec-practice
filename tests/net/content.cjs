@@ -32,7 +32,7 @@ test('a typo names the file, field and value', () => {
 test('a link to a missing port is rejected', () => {
   const topology = loadTopology('t1');
   topology.links.push(['PC-HR:eth0', 'ACC-SW2:Gi0/99']);
-  assert.throws(() => validateTopology(topology), /t1: links\[4\]\[1\]: unknown port "ACC-SW2:Gi0\/99"/);
+  assert.throws(() => validateTopology(topology), /t1: links\[8\]\[1\]: unknown port "ACC-SW2:Gi0\/99"/);
 });
 
 test('a device needs a kind and a map position', () => {

@@ -7,14 +7,15 @@ const fs = require('fs');
 const path = require('path');
 
 const CONTENT = path.join(__dirname, '..', 'content');
-const OSES = ['windows', 'ios', 'linux', 'fortios'];
+const OSES = ['windows', 'ios', 'linux', 'fortios', 'none']; // none: no CLI, such as a provider cloud
 const KINDS = ['pc', 'server', 'switch', 'router', 'firewall', 'cloud'];
 const CHECK_TYPES = ['dhcp', 'ping'];
 const QUESTION_TYPES = ['device', 'text'];
 const CATEGORIES = {
   vlan: 'VLAN / trunk', dhcp: 'DHCP', dns: 'DNS', routing: 'Routing', policy: 'Firewall policy', interface: 'Interface / cabling',
 };
-const INTERFACE_KEYS = ['dhcp', 'ip', 'gateway', 'mode', 'vlan', 'allowed', 'helpers', 'shutdown'];
+const INTERFACE_KEYS = ['dhcp', 'ip', 'gateway', 'mode', 'vlan', 'allowed', 'helpers', 'shutdown', 'nat', 'aclIn', 'aclOut'];
+const DEVICE_KEYS = ['dhcpScopes', 'routes', 'policies', 'acls', 'natOverload', 'dns', 'records', 'services'];
 
 function fail(file, at, problem) {
   throw new Error(`${file}: ${at}: ${problem}`);
@@ -39,14 +40,17 @@ function oneOf(file, at, value, allowed, what = 'value') {
 }
 
 function validateDevice(file, at, device) {
-  keys(file, at, device, ['os', 'kind', 'x', 'y', 'interfaces'], ['dhcpScopes']);
+  keys(file, at, device, ['os', 'kind', 'x', 'y', 'interfaces'], DEVICE_KEYS);
+  (device.routes || []).forEach((r, i) => keys(file, `${at}.routes[${i}]`, r, ['dst', 'via']));
+  (device.policies || []).forEach((p, i) => keys(file, `${at}.policies[${i}]`, p, ['id', 'srcintf', 'dstintf', 'action'], ['name', 'nat', 'srcaddr', 'dstaddr']));
+  Object.entries(device.services || {}).forEach(([name, svc]) => keys(file, `${at}.services.${name}`, svc, ['proto', 'port', 'running']));
   oneOf(file, `${at}.os`, device.os, OSES);
   oneOf(file, `${at}.kind`, device.kind, KINDS);
   [['x', 900], ['y', 270]].forEach(([k, max]) => {
     if (!(device[k] >= 0 && device[k] <= max)) fail(file, `${at}.${k}`, `not between 0 and ${max}`);
   });
   Object.entries(device.interfaces).forEach(([name, iface]) => keys(file, `${at}.interfaces.${name}`, iface, [], INTERFACE_KEYS));
-  (device.dhcpScopes || []).forEach((scope, i) => keys(file, `${at}.dhcpScopes[${i}]`, scope, ['subnet', 'start', 'gateway']));
+  (device.dhcpScopes || []).forEach((scope, i) => keys(file, `${at}.dhcpScopes[${i}]`, scope, ['subnet', 'start', 'gateway'], ['dns']));
 }
 
 function validateTopology(topology) {

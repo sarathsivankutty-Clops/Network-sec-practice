@@ -39,6 +39,7 @@ function createSession(scenarioId, mode = 'guided') {
 
   function persona(device) {
     if (!Object.hasOwn(topology.devices, device)) throw new SessionError(`unknown device "${device}"`, 404);
+    if (topology.devices[device].os === 'none') throw new SessionError(`"${device}" has no CLI`, 404);
     if (!personas.has(device)) personas.set(device, createPersona(network, device));
     return personas.get(device);
   }
@@ -54,7 +55,7 @@ function createSession(scenarioId, mode = 'guided') {
       addresses: Object.entries(d.interfaces)
         .filter(([, i]) => i.ip || i.dhcp)
         .map(([iface, i]) => ({ iface, ip: i.dhcp ? 'DHCP' : i.ip })),
-      prompt: persona(name).prompt(),
+      prompt: d.os === 'none' ? null : persona(name).prompt(),
     }));
     const { id, title, symptom, level } = scenario;
     const questions = scenario.questions.map(({ id: qid, type, text }) => ({ id: qid, type, text }));

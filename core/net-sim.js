@@ -4,6 +4,7 @@
 // leases and reachability are derived each time they are asked for.
 
 const MAX_HOPS = 8;
+const ROUTERS = ['ios', 'fortios'];
 
 const toInt = (ip) => ip.split('.').reduce((n, part) => n * 256 + Number(part), 0);
 const maskInt = (bits) => (bits === 0 ? 0 : (0xffffffff << (32 - bits)) >>> 0);
@@ -31,6 +32,9 @@ function createNetwork(topology, faults) {
   topology.links.forEach(([a, b]) => { peers.set(a, b); peers.set(b, a); });
 
   const config = (device) => devices[device];
+  const update = (device, key, value) => { devices[device][key] = structuredClone(value); };
+  const natLog = new Map(); // device -> translations seen
+  const listeners = new Set();
 
   function set(device, iface, key, value) {
     const interfaces = devices[device].interfaces;
@@ -40,50 +44,68 @@ function createNetwork(topology, faults) {
 
   faults.forEach((f) => set(f.device, f.interface, f.key, f.value));
 
-  // Every layer 3 endpoint that hears a broadcast sent from this interface.
-  function domain(device, iface) {
+  // Floods one broadcast from the given frames and returns the layer 3 endpoints reached.
+  // "first" is the port of the starting switch that leads to each one.
+  function flood(start) {
     const members = [];
     const seen = new Set();
     const queue = [];
 
-    function arrive(port, tag) {
+    function arrive(port, tag, first) {
       const [name, portName] = port.split(':');
       const target = devices[name].interfaces[portName];
       if (target.shutdown) return;
       if (!target.mode) {
-        if (tag === null) members.push({ device: name, iface: portName });
+        if (tag === null) members.push({ device: name, iface: portName, first });
       } else if (target.mode === 'access') {
-        if (tag === null) queue.push([name, target.vlan]);
+        if (tag === null) queue.push([name, target.vlan, first]);
       } else if (tag !== null && target.allowed.includes(tag)) {
-        queue.push([name, tag]);
+        queue.push([name, tag, first]);
       }
     }
 
     // The frame is tagged with the VLAN only when it leaves on a trunk.
-    function leave(name, portName, vlan) {
+    function leave(name, portName, vlan, first) {
       const peer = peers.get(`${name}:${portName}`);
       const port = devices[name].interfaces[portName];
-      if (peer && !port.shutdown) arrive(peer, port.mode === 'trunk' ? vlan : null);
+      if (peer && !port.shutdown) arrive(peer, port.mode === 'trunk' ? vlan : null, first);
     }
 
-    const own = devices[device].interfaces[iface];
-    if (own.shutdown) return members;
-    if (vlanOf(iface) !== null) queue.push([device, vlanOf(iface)]);
-    else leave(device, iface, null);
-
+    start(queue, leave);
     while (queue.length) {
-      const [name, vlan] = queue.shift();
+      const [name, vlan, first] = queue.shift();
       if (seen.has(`${name}/${vlan}`)) continue;
       seen.add(`${name}/${vlan}`);
       Object.entries(devices[name].interfaces).forEach(([portName, port]) => {
+        const out = first || portName;
         if (vlanOf(portName) === vlan) {
-          if (!port.shutdown) members.push({ device: name, iface: portName });
+          if (!port.shutdown) members.push({ device: name, iface: portName, first: first || null });
         } else if (port.mode && carries(port, vlan)) {
-          leave(name, portName, vlan);
+          leave(name, portName, vlan, out);
         }
       });
     }
+    return members;
+  }
+
+  // Every layer 3 endpoint that hears a broadcast sent from this interface.
+  function domain(device, iface) {
+    if (devices[device].interfaces[iface].shutdown) return [];
+    const vlan = vlanOf(iface);
+    const members = flood((queue, leave) => {
+      if (vlan !== null) queue.push([device, vlan, null]);
+      else leave(device, iface, null, null);
+    });
     return members.filter((m) => m.device !== device || m.iface !== iface);
+  }
+
+  // What a switch has learned: one entry per endpoint and VLAN behind its own ports.
+  function macTable(device) {
+    const ports = Object.values(devices[device].interfaces).filter((p) => p.mode);
+    const vlans = new Set(ports.flatMap((p) => (p.mode === 'access' ? [p.vlan] : p.allowed)));
+    return [...vlans].sort((a, b) => a - b).flatMap((vlan) => flood((queue) => queue.push([device, vlan, null]))
+      .filter((m) => m.first && m.device !== device)
+      .map((m) => ({ vlan, device: m.device, port: m.first })));
   }
 
   const staticAddress = (device, iface) => {
@@ -107,25 +129,132 @@ function createNetwork(topology, faults) {
   const owns = (device, ip) => addresses(device).some((a) => a.ip === ip);
   const ownerOf = (ip) => Object.keys(devices).find((name) => owns(name, ip));
 
-  // Whether a packet from this device arrives at the address.
-  function delivers(device, ip, hops = 0) {
-    if (hops > MAX_HOPS) return false;
+  const inside = (prefix, ip) => {
+    if (!prefix || prefix === 'any') return true;
+    const { ip: network, bits } = cidr(prefix.includes('/') ? prefix : `${prefix}/32`);
+    return sameSubnet(network, ip, bits);
+  };
+
+  // Connected networks first, then the longest matching static route or default gateway.
+  function route(device, ip) {
     const local = addresses(device);
-    if (local.some((a) => a.ip === ip)) return true;
     const connected = local.find((a) => sameSubnet(a.ip, ip, a.bits));
-    if (connected) return domain(device, connected.iface).some((m) => owns(m.device, ip));
-    const out = local.find((a) => a.gateway);
-    if (!out) return false;
-    const next = domain(device, out.iface).find((m) => owns(m.device, out.gateway));
-    return Boolean(next) && delivers(next.device, ip, hops + 1);
+    if (connected) return { iface: connected.iface, next: ip };
+    const statics = [...(devices[device].routes || []), ...local.filter((a) => a.gateway).map((a) => ({ dst: '0.0.0.0/0', via: a.gateway }))]
+      .filter((r) => inside(r.dst, ip))
+      .sort((a, b) => cidr(b.dst).bits - cidr(a.dst).bits);
+    for (const found of statics) {
+      const out = local.find((a) => sameSubnet(a.ip, found.via, a.bits));
+      if (out) return { iface: out.iface, next: found.via };
+    }
+    return null;
   }
 
-  function ping(device, ip) {
-    const target = ownerOf(ip);
-    if (!target || !delivers(device, ip)) return { ok: false };
-    if (target === device) return { ok: true };
-    return { ok: addresses(device).some((a) => delivers(target, a.ip)) };
+  // Returns the name of the access list that drops the packet, or null.
+  function blockedBy(device, iface, key, packet) {
+    const name = devices[device].interfaces[iface][key];
+    const rules = name && (devices[device].acls || {})[name];
+    if (!rules) return null;
+    const hit = rules.find((rule) => inside(rule.src, packet.src) && inside(rule.dst, packet.dst));
+    return hit && hit.action === 'permit' ? null : name;
   }
+
+  const policyFor = (device, inIface, outIface, packet) => (devices[device].policies || []).find((p) => p.status !== 'disable'
+    && (p.srcintf.includes(inIface) || p.srcintf.includes('any'))
+    && (p.dstintf.includes(outIface) || p.dstintf.includes('any'))
+    && (p.srcaddr || ['any']).some((a) => inside(a, packet.src))
+    && (p.dstaddr || ['any']).some((a) => inside(a, packet.dst)));
+
+  function translate(device, packet, outIface, session) {
+    const outside = addresses(device).find((a) => a.iface === outIface).ip;
+    session.nat.push({ device, outside, inside: packet.src });
+    const log = natLog.get(device) || [];
+    if (!log.some((e) => e.inside === packet.src && e.to === packet.dst)) log.push({ inside: packet.src, outside, to: packet.dst });
+    natLog.set(device, log);
+    return { ...packet, src: outside };
+  }
+
+  /* Walks one packet hop by hop. session remembers the firewalls that accepted the
+     request and the translations made, so the reply passes and is untranslated. */
+  function walk(from, sent, session) {
+    const hops = [];
+    let packet = sent;
+    let device = from;
+    let inIface = null;
+    const drop = (reason, extra) => ({ ok: false, hops, packet, drop: { device, reason, ...extra } });
+    const see = (event) => listeners.forEach((fn) => fn({ device, inIface, reply: Boolean(session.reply), ...packet, ...event }));
+
+    for (let hop = 0; hop <= MAX_HOPS; hop += 1) {
+      if (inIface !== null) {
+        const acl = devices[device].os === 'ios' && blockedBy(device, inIface, 'aclIn', packet);
+        if (acl) return drop('acl', { acl });
+        const back = session.nat.find((n) => n.device === device && n.outside === packet.dst);
+        if (back) packet = { ...packet, dst: back.inside };
+      }
+      if (owns(device, packet.dst)) {
+        see({ outIface: null, verdict: 'local' });
+        return { ok: true, hops, packet, device };
+      }
+      const forwarding = inIface !== null;
+      if (forwarding && !ROUTERS.includes(devices[device].os)) return drop('not a router');
+      const found = route(device, packet.dst);
+      if (!found) { if (forwarding) see({ outIface: null, verdict: 'no route' }); return drop('no route'); }
+      if (forwarding && devices[device].os === 'fortios' && !session.firewalls.has(device)) {
+        const policy = policyFor(device, inIface, found.iface, packet);
+        if (!policy || policy.action !== 'accept') {
+          see({ outIface: found.iface, next: found.next, verdict: 'deny', policy: policy ? policy.id : 0 });
+          return drop('policy', { policy: policy ? policy.id : 0 });
+        }
+        session.firewalls.add(device);
+        see({ outIface: found.iface, next: found.next, verdict: 'accept', policy: policy.id });
+        if (policy.nat) packet = translate(device, packet, found.iface, session);
+      } else if (forwarding) {
+        see({ outIface: found.iface, next: found.next, verdict: 'forward' });
+      }
+      if (forwarding && devices[device].os === 'ios') {
+        const acl = blockedBy(device, found.iface, 'aclOut', packet);
+        if (acl) return drop('acl', { acl });
+        const interfaces = devices[device].interfaces;
+        if (devices[device].natOverload && interfaces[inIface].nat === 'inside' && interfaces[found.iface].nat === 'outside') {
+          packet = translate(device, packet, found.iface, session);
+        }
+      }
+      const next = domain(device, found.iface).find((m) => owns(m.device, found.next));
+      if (!next) return drop('no answer from next hop');
+      hops.push({ device: next.device, ip: found.next });
+      device = next.device;
+      inIface = next.iface;
+    }
+    return drop('too many hops');
+  }
+
+  const session = () => ({ firewalls: new Set(), nat: [] });
+  const sourceFor = (device, ip) => {
+    const found = route(device, ip);
+    return found && addresses(device).find((a) => a.iface === found.iface).ip;
+  };
+
+  function ping(device, ip) {
+    if (owns(device, ip)) return { ok: true, hops: [] };
+    const src = sourceFor(device, ip);
+    if (!ownerOf(ip) || !src) return { ok: false, hops: [], drop: { device, reason: src ? 'no answer' : 'no route' } };
+    const flow = session();
+    const request = walk(device, { src, dst: ip }, flow);
+    const shown = request.hops.length && request.hops[request.hops.length - 1];
+    if (shown && request.ok) shown.ip = ip;
+    if (!request.ok) return { ok: false, hops: request.hops, drop: request.drop };
+    flow.reply = true;
+    const reply = walk(request.device, { src: ip, dst: request.packet.src }, flow);
+    return reply.ok && reply.device === device ? { ok: true, hops: request.hops } : { ok: false, hops: request.hops, drop: reply.drop };
+  }
+
+  const delivers = (device, ip) => {
+    const src = sourceFor(device, ip);
+    return owns(device, ip) || Boolean(src && walk(device, { src, dst: ip }, session()).ok);
+  };
+
+  const translations = (device) => structuredClone(natLog.get(device) || []);
+  const onPacket = (listener) => { listeners.add(listener); return () => listeners.delete(listener); };
 
   // The scope a server device offers for the subnet of the given address.
   function scopeFor(device, ip) {
@@ -167,7 +296,7 @@ function createNetwork(topology, faults) {
     if (!scope) return { ok: false, ip: linkLocal(device) };
     const { bits } = cidr(scope.subnet);
     // shortcut: every client of a scope gets its first address, add offsets when a topology has two PCs in one VLAN.
-    return { ok: true, ip: scope.start, mask: toDotted(maskInt(bits)), gateway: scope.gateway };
+    return { ok: true, ip: scope.start, mask: toDotted(maskInt(bits)), gateway: scope.gateway, ...(scope.dns ? { dns: scope.dns } : {}) };
   }
 
   function check({ type, device, to, expect }) {
@@ -177,7 +306,10 @@ function createNetwork(topology, faults) {
 
   const linked = (device, iface) => peers.has(`${device}:${iface}`);
 
-  return { config, set, dhcp, ping, check, linked };
+  const peerOf = (device, iface) => peers.get(`${device}:${iface}`) || null;
+  const deviceNames = () => Object.keys(devices);
+
+  return { config, set, update, dhcp, ping, check, linked, peerOf, deviceNames, addresses, route, macTable, translations, onPacket };
 }
 
 module.exports = { createNetwork };

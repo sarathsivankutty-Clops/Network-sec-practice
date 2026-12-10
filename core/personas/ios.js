@@ -3,9 +3,32 @@
 // Cisco IOS router and switch CLI over the shared network model.
 
 const { loadCatalog } = require('../catalog.js');
-const { real, approximate, notSimulated, isAddress, maskOf } = require('./common.js');
+const { real, approximate, notSimulated, isAddress, maskOf, bitsOf, networkOf, macOf } = require('./common.js');
 
 const TYPES = { Gi: 'GigabitEthernet', Fa: 'FastEthernet', Te: 'TenGigabitEthernet', Vlan: 'Vlan', Po: 'Port-channel' };
+// Commands whose arguments the catalog also lists as keywords ("interface vlan").
+const OPEN_ENDED = ['interface', 'ip nat inside source', 'no ip nat inside source', 'access-list', 'no access-list',
+  'ip route', 'no ip route', 'ip access-group', 'no ip access-group', 'traceroute', 'ping'];
+const cisco = (mac) => mac.replace(/:/g, '').replace(/(.{4})(?=.)/g, '$1.');
+const wildcard = (bits) => maskOf(bits).split('.').map((n) => 255 - Number(n)).join('.');
+
+// "any", "host a.b.c.d" or "a.b.c.d [wildcard]" from the front of the words.
+function aclAddress(words) {
+  const first = words.shift();
+  if (first === 'any') return 'any';
+  if (first === 'host') return isAddress(words[0]) ? `${words.shift()}/32` : null;
+  if (!isAddress(first)) return null;
+  if (!isAddress(words[0])) return `${first}/32`;
+  const bits = bitsOf(words.shift().split('.').map((n) => 255 - Number(n)).join('.'));
+  return `${first}/${bits}`;
+}
+
+const aclText = (address) => {
+  if (address === 'any') return 'any';
+  const [ip, bits] = address.split('/');
+  return bits === '32' ? `host ${ip}` : `${ip} ${wildcard(Number(bits))}`;
+};
+
 const PROMPTS = { exec: '#', config: '(config)#', if: '(config-if)#' };
 
 const longName = (name) => name.replace(/^[A-Za-z]+/, (short) => TYPES[short] || short);
@@ -110,6 +133,9 @@ module.exports = function createIos(network, device) {
       body.push(` ip address ${ip} ${maskOf(Number(bits))}`);
     }
     (p.helpers || []).forEach((h) => body.push(` ip helper-address ${h}`));
+    if (p.aclIn) body.push(` ip access-group ${p.aclIn} in`);
+    if (p.aclOut) body.push(` ip access-group ${p.aclOut} out`);
+    if (p.nat) body.push(` ip nat ${p.nat}`);
     if (p.shutdown) body.push(' shutdown');
     body.push('end');
     return real(['Building configuration...', '', `Current configuration : ${body.join('\n').length} bytes`, '!', ...body]);
@@ -155,7 +181,110 @@ module.exports = function createIos(network, device) {
     return isSwitched() && vlans && vlans.length === 1 ? set('vlan', vlans[0]) : invalid();
   }
 
+  const device_ = () => network.config(device);
+
+  function showIpRoute() {
+    const routes = device_().routes || [];
+    const connected = network.addresses(device);
+    const fallback = routes.find((r) => r.dst === '0.0.0.0/0');
+    return approximate(['Codes: L - local, C - connected, S - static, * - candidate default', '',
+      fallback ? `Gateway of last resort is ${fallback.via} to network 0.0.0.0` : 'Gateway of last resort is not set', '',
+      ...routes.filter((r) => network.route(device, r.via))
+        .map((r) => `${(r.dst === '0.0.0.0/0' ? 'S*' : 'S').padEnd(6)}${r.dst} [1/0] via ${r.via}`),
+      ...connected.flatMap((a) => [
+        `C     ${networkOf(a.ip, a.bits)}/${a.bits} is directly connected, ${longName(a.iface)}`,
+        `L     ${a.ip}/32 is directly connected, ${longName(a.iface)}`,
+      ])]);
+  }
+
+  function showAccessLists() {
+    return approximate(Object.entries(device_().acls || {}).flatMap(([name, rules]) => [
+      `${Number(name) < 100 ? 'Standard' : 'Extended'} IP access list ${name}`,
+      ...rules.map((r, i) => `    ${(i + 1) * 10} ${r.action} ${Number(name) < 100 ? aclText(r.src) : `ip ${aclText(r.src)} ${aclText(r.dst)}`}`),
+    ]));
+  }
+
+  const showTranslations = () => approximate(['Pro Inside global         Inside local          Outside local         Outside global',
+    ...network.translations(device).map((t) => `icmp ${`${t.outside}:1`.padEnd(20)}${`${t.inside}:1`.padEnd(22)}${`${t.to}:1`.padEnd(22)}${t.to}:1`)]);
+
+  const showMacTable = () => approximate(['          Mac Address Table', '-------------------------------------------', '',
+    'Vlan    Mac Address       Type        Ports', '----    -----------       --------    -----',
+    ...network.macTable(device).map((e) => `${String(e.vlan).padStart(4)}    ${cisco(macOf(e.device))}    DYNAMIC     ${e.port}`)]);
+
+  function showSpanningTree() {
+    const entries = Object.entries(interfaces()).filter(([, p]) => p.mode && !p.shutdown);
+    const vlans = [...new Set(entries.flatMap(([, p]) => (p.mode === 'access' ? [p.vlan] : p.allowed)))].sort((a, b) => a - b);
+    return approximate(vlans.flatMap((vlan) => [
+      `VLAN${String(vlan).padStart(4, '0')}`, '  Spanning tree enabled protocol ieee', '',
+      'Interface           Role Sts Cost      Prio.Nbr Type', '------------------- ---- --- --------- -------- ----',
+      ...entries.filter(([name, p]) => network.linked(device, name) && (p.mode === 'access' ? p.vlan === vlan : p.allowed.includes(vlan)))
+        .map(([name]) => `${name.padEnd(20)}Desg FWD 4         128.${name.split('/').pop().padEnd(5)}P2p`),
+      '',
+    ]));
+  }
+
+  function showCdpNeighbors() {
+    const rows = Object.keys(interfaces()).map((name) => ({ name, peer: network.peerOf(device, name) }))
+      .filter(({ peer }) => peer && network.config(peer.split(':')[0]).os === 'ios')
+      .map(({ name, peer }) => `${peer.split(':')[0].padEnd(17)}${name.padEnd(18)}${peer.split(':')[1]}`);
+    return approximate(['Device ID        Local Intrfce     Port ID', ...rows]);
+  }
+
+  function traceroute(args) {
+    const target = args.find(isAddress);
+    if (!target) return approximate(['% Unrecognized host or address, or protocol not running.']);
+    const { ok, hops } = network.ping(device, target);
+    return approximate(['Type escape sequence to abort.', `Tracing the route to ${target}`,
+      ...hops.map((h, i) => `  ${i + 1} ${h.ip} 1 msec 1 msec 1 msec`), ...(ok ? [] : [`  ${hops.length + 1}  *  *  *`])]);
+  }
+
+  function staticRoute([dst, mask, via], remove) {
+    if (!isAddress(dst) || !isAddress(mask) || !(remove && !via) && !isAddress(via)) return invalid();
+    const prefix = `${dst}/${bitsOf(mask)}`;
+    const others = (device_().routes || []).filter((r) => !(r.dst === prefix && (!via || r.via === via)));
+    network.update(device, 'routes', remove ? others : [...others, { dst: prefix, via }]);
+    return real();
+  }
+
+  function accessList([name, action, ...words]) {
+    if (!/^\d+$/.test(name || '') || !['permit', 'deny'].includes(action)) return invalid();
+    const extended = Number(name) >= 100;
+    if (extended && words.shift() !== 'ip') return notSimulated();
+    const src = aclAddress(words);
+    const dst = extended ? aclAddress(words) : 'any';
+    if (!src || !dst || words.length) return invalid();
+    const acls = device_().acls || {};
+    network.update(device, 'acls', { ...acls, [name]: [...(acls[name] || []), { action, src, dst }] });
+    return real();
+  }
+
+  function removeAccessList([name]) {
+    const { [name]: gone, ...rest } = device_().acls || {};
+    network.update(device, 'acls', rest);
+    return real();
+  }
+
+  function accessGroup([name, direction = ''], remove) {
+    const key = { in: 'aclIn', out: 'aclOut' }[direction.toLowerCase()];
+    if (!isRouted() || !name || !key) return invalid();
+    return set(key, remove ? null : name);
+  }
+
+  const natRole = (role) => (isRouted() ? set('nat', role) : invalid());
+  const overload = (args, on) => {
+    if (!args.includes('overload')) return notSimulated();
+    network.update(device, 'natOverload', on);
+    return real();
+  };
+
   const EXEC = {
+    'show ip route': showIpRoute,
+    'show access-lists': showAccessLists,
+    'show ip nat translations': showTranslations,
+    'show mac address-table': showMacTable,
+    'show spanning-tree': showSpanningTree,
+    'show cdp neighbors': showCdpNeighbors,
+    traceroute,
     'show vlan brief': showVlanBrief,
     'show interfaces trunk': showTrunks,
     'show ip interface brief': showIpInterfaceBrief,
@@ -167,9 +296,23 @@ module.exports = function createIos(network, device) {
       return approximate(['Enter configuration commands, one per line.  End with CNTL/Z.']);
     },
   };
-  const CONFIG = { interface: enterInterface };
-  const INTERFACE = {
+  const CONFIG = {
     interface: enterInterface,
+    'ip route': (args) => staticRoute(args, false),
+    'no ip route': (args) => staticRoute(args, true),
+    'access-list': accessList,
+    'no access-list': removeAccessList,
+    'ip nat inside source': (args) => overload(args, true),
+    'no ip nat inside source': (args) => overload(args, false),
+  };
+  const INTERFACE = {
+    ...CONFIG,
+    'ip access-group': (args) => accessGroup(args, false),
+    'no ip access-group': (args) => accessGroup(args, true),
+    'ip nat inside': () => natRole('inside'),
+    'ip nat outside': () => natRole('outside'),
+    'no ip nat inside': () => natRole(null),
+    'no ip nat outside': () => natRole(null),
     'ip helper-address': (args) => helper(args, false),
     'no ip helper-address': (args) => helper(args, true),
     'switchport access vlan': accessVlan,
@@ -181,10 +324,9 @@ module.exports = function createIos(network, device) {
   const handled = new Set([EXEC, CONFIG, INTERFACE].flatMap(Object.keys));
 
   function execute(typed, rest) {
-    // The command list also holds "interface vlan", "interface tunnel" and so on.
-    const [, type, tail] = /^(interface) (.+)$/.exec(typed) || [];
-    const command = type || typed;
-    const args = type ? [...tail.split(' '), ...rest] : rest;
+    const open = OPEN_ENDED.find((base) => typed.startsWith(`${base} `));
+    const command = open || typed;
+    const args = open ? [...typed.slice(open.length + 1).split(' '), ...rest] : rest;
     if (command === 'end') { mode = 'exec'; return real(); }
     if (command === 'exit') { mode = mode === 'if' ? 'config' : 'exec'; return real(); }
     if (command.startsWith('do ')) {

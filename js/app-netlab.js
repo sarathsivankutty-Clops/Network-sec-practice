@@ -96,6 +96,7 @@
 
     /* ---------------------------------------------------------- run state */
 
+    const withCli = (view) => view.devices.filter((d) => d.os !== 'none');
     const promptsOf = (view) => Object.fromEntries(view.devices.map((d) => [d.name, d.prompt]));
 
     function openRun(sessionId, view, mode) {
@@ -183,9 +184,15 @@
       complete(device, line) {
         return send('complete', { device, line }, (res) => res.line).then((done) => done || line);
       },
-      interrupt(device, line) {
-        logOf(device).push({ prompt: run.prompts[device], cmd: `${line}^C`, lines: [], approximate: false });
-        paintDevices();
+      interrupt(device, line, live) {
+        const entry = { prompt: run.prompts[device], cmd: `${line}^C`, lines: [], approximate: false };
+        const add = () => { logOf(device).push(entry); paintDevices(); return { device, line: '\u0003' }; };
+        if (!live) { add(); return; }
+        send('command', add, (res) => {
+          entry.lines = res.lines;
+          entry.approximate = res.approximate;
+          paintDevices();
+        });
       },
       clear(device) {
         run.logs[device] = [];
@@ -229,7 +236,7 @@
         const node = h('select', { 'aria-label': label }, h('option', { value: '', text: label }), options.map(([value, text]) => h('option', { value, text })));
         return node;
       };
-      parts.device = select('Faulty device', view.devices.map((d) => [d.name, d.name]));
+      parts.device = select('Faulty device', withCli(view).map((d) => [d.name, d.name]));
       parts.category = select('Category', view.categories.map((c) => [c.id, c.label]));
       parts.why = h('input', { type: 'text', 'aria-label': 'Explanation', placeholder: 'Explain the fault in one sentence (optional)' });
 
@@ -302,7 +309,7 @@
       const given = run.answers[question.id] || '';
       let control;
       if (question.type === 'device') {
-        control = h('div', null, run.view.devices.map((d) => h('label', { class: 'nl-choice' },
+        control = h('div', null, withCli(run.view).map((d) => h('label', { class: 'nl-choice' },
           h('input', { type: 'radio', name: question.id, checked: given === d.name, onchange: () => submit(d.name) }), ` ${d.name}`)));
       } else {
         const input = h('input', { type: 'text', 'aria-label': question.text, value: given });

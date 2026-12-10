@@ -63,7 +63,9 @@ Adding a scenario touches: the new file in `scenarios/`, its `<script>` tag in `
 
 - `content/topologies/*.json` describe healthy networks; `content/scenarios/*.json` add faults, questions, a diagnosis, a solution and checks. `core/content.js` rejects unknown keys and names.
 - `core/net-sim.js` derives DHCP leases and reachability from configuration. `core/catalog.js` decides whether input is a documented command.
-- `core/personas/<os>.js` print from the simulator. A handler whose layout has no sample in `tests/golden-net/` (first line `SOURCE: <url>`) returns `approximate: true`. Unhandled but documented commands print `(output not simulated)`.
+- `core/personas/<os>.js` (ios, windows, linux, fortios) print from the simulator; `core/pipe.js` applies each platform's output filters in `personas/index.js`. The `fortios` persona reuses `js/cli-tree.js`, `js/config-engine.js` and `js/device-renderers/`. Devices with `os: "none"` (provider cloud) have no CLI.
+- `tests/net/coverage.cjs` fails when a curated command in `docs/research/{cisco-ios,windows,linux}.md` is neither simulated nor listed in `tests/net/known-gaps.json`; update that file when adding a handler.
+- A handler whose layout has no sample in `tests/golden-net/` (first line `SOURCE: <url>`) returns `approximate: true`. Unhandled but documented commands print `(output not simulated)`.
 - UI: `js/app-netlab.js` (picker, workspace, `window.FGTApi`), `app-netlab-map.js`, `app-netlab-console.js`; browser tests in `e2e/netlab.spec.cjs`, run against a server that Playwright starts on port 4183.
 - `server/store.js` keeps Network Lab runs and one daily backup of browser progress in `progress.db` (`FGT_DB` overrides). `js/app-backup.js` mirrors `localStorage` there and restores only into an empty browser. `file://` and `http://127.0.0.1` have separate browser storage; move progress between them with Export and Import.
 - `core/session.js` is the only place that sees answers. `server/server.js` exposes it, serves an allow list of folders and listens on 127.0.0.1 only.

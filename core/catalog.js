@@ -141,10 +141,36 @@ function windowsCatalog({ commands }) {
   return { resolve, help: () => [], complete };
 }
 
+// Linux: the exact, case-sensitive name; sudo may come first.
+function linuxCatalog({ commands }) {
+  const names = new Set(commands);
+
+  function resolve(line) {
+    const tokens = split(line);
+    if (tokens[0] && tokens[0].text === 'sudo') tokens.shift();
+    const [head, ...rest] = tokens;
+    if (!head) return { status: 'incomplete', at: 0 };
+    return names.has(head.text)
+      ? { status: 'known', command: head.text, args: rest.map((t) => t.text) }
+      : { status: 'unknown', at: head.at, word: head.text };
+  }
+
+  function complete(line) {
+    const [head, ...rest] = split(line);
+    if (!head || rest.length || /\s$/.test(line)) return line;
+    const hits = commands.filter((c) => c.startsWith(head.text));
+    return hits.length === 1 ? `${hits[0]} ` : line;
+  }
+
+  return { resolve, help: () => [], complete };
+}
+
+const BUILDERS = { ios: iosCatalog, windows: windowsCatalog, linux: linuxCatalog };
+
 function loadCatalog(platform) {
   if (!cache.has(platform)) {
     const data = require(path.join(__dirname, '..', 'data', 'catalogs', `${platform}.json`));
-    cache.set(platform, platform === 'windows' ? windowsCatalog(data) : iosCatalog(data));
+    cache.set(platform, BUILDERS[platform](data));
   }
   return cache.get(platform);
 }

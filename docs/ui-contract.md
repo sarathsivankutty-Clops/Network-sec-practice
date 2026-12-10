@@ -184,3 +184,5 @@ Served by `server/server.js` on 127.0.0.1. POST and PUT need `content-type: appl
 | `PUT /api/backup { data }` | `{}` |
 
 `view` is `{ id, title, symptom, level, devices: [{ name, os, kind, x, y, addresses: [{ iface, ip }], prompt }], links: [[port, port]], questions: [{ id, type, text }], categories: [{ id, label }] }`. It never carries answers, faults or device configuration.
+
+A device with `os: "none"` has `prompt: null` and no terminal; commands for it return 404. A `line` of `"\u0003"` is Ctrl+C (it ends a FortiGate sniffer), and an empty line returns any debug or sniffer output waiting on that device.

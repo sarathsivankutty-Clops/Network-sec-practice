@@ -39,6 +39,7 @@ async function main() {
     session: await post('/api/sessions/nope/check', {}),
     action: await post(`${base}/constructor`, {}),
     device: await post(`${base}/command`, { device: '__proto__', line: 'ping' }),
+    cloud: await post(`${base}/command`, { device: 'ISP', line: 'ping' }),
     line: await post(`${base}/command`, { device: 'PC-HR', line: 5 }),
     scenario: await post('/api/sessions', { scenarioId: '../../package' }),
     host: await get('/api/scenarios', { headers: { host: 'evil.example' } }),
@@ -67,7 +68,7 @@ async function main() {
   test('lists and creates sessions without the answer', () => {
     const [first] = list.json();
     assert.deepStrictEqual(Object.keys(first), ['id', 'title', 'symptom', 'level', 'topology', 'devices']);
-    assert.deepStrictEqual(first.devices, ['PC-HR', 'PC-FIN', 'ACC-SW2', 'CORE-SW1', 'DC01']);
+    assert.deepStrictEqual(first.devices, ['PC-HR', 'PC-FIN', 'ACC-SW2', 'CORE-SW1', 'FGT-HQ', 'RTR-EDGE', 'ISP', 'DC01', 'LOG01']);
     assert.strictEqual(created.status, 200);
     assert(!created.text.includes('helpers'), 'view must not carry device configuration');
   });
@@ -82,7 +83,7 @@ async function main() {
   });
   test('bad requests are 4xx', () => {
     const status = Object.fromEntries(Object.entries(bad).map(([k, r]) => [k, r.status]));
-    assert.deepStrictEqual(status, { json: 400, session: 404, action: 404, device: 404, line: 400, scenario: 404, host: 403, type: 415, large: 413 });
+    assert.deepStrictEqual(status, { json: 400, session: 404, action: 404, device: 404, cloud: 404, line: 400, scenario: 404, host: 403, type: 415, large: 413 });
   });
   test('only the web folders are served', () => {
     assert.strictEqual(files.index.status, 200);

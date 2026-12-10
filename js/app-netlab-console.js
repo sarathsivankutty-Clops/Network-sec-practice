@@ -3,18 +3,35 @@
 (function () {
   'use strict';
 
+  const PAGE = 23; // lines of an 80x24 screen, less the --More-- line
+
   const PLATFORMS = {
     ios: {
       title: (n) => `${n} - SSH - 80x24`,
       banner: ['', 'User Access Verification', '', 'Username: admin', 'Password:', ''],
       clear: /^clear$/i,
-      questionHelp: true
+      questionHelp: true,
+      more: ' --More-- '
     },
     windows: {
       title: (n) => `Command Prompt (${n})`,
       banner: ['Microsoft Windows [Version 10.0.22631]', '(c) Microsoft Corporation. All rights reserved.', ''],
       clear: /^cls$/i,
       questionHelp: false
+    },
+    linux: {
+      title: (n) => `admin@${n.toLowerCase()}: ~`,
+      banner: [],
+      clear: /^clear$/,
+      questionHelp: false
+    },
+    fortios: {
+      title: (n) => `${n} - CLI Console`,
+      banner: [],
+      clear: /(?!)/, // FortiOS has no clear-screen command
+      questionHelp: true,
+      more: '--More-- ',
+      liveInterrupt: true // Ctrl+C ends a running sniffer on the server
     }
   };
 
@@ -50,6 +67,21 @@
     const drafts = {};
 
     const platform = () => PLATFORMS[run.device(run.active).os];
+
+    const shownOf = (entry) => (platform().more ? entry.shown || PAGE : Infinity);
+
+    // The last entry when it is stopped at --More--, otherwise null.
+    function paused() {
+      const entry = (run.logs[run.active] || []).slice(-1)[0];
+      return entry && !entry.notice && entry.lines.length > shownOf(entry) ? entry : null;
+    }
+
+    function page(entry, key) {
+      if (key === ' ') entry.shown = shownOf(entry) + PAGE;
+      else if (key === 'Enter') entry.shown = shownOf(entry) + 1;
+      else entry.lines = entry.lines.slice(0, shownOf(entry));
+      show(run);
+    }
 
     function outputLine(device, text) {
       const line = el('div', 'nl-line', text);
@@ -93,7 +125,8 @@
         if (entry.notice) { kids.push(el('div', 'nl-line nl-notice', entry.notice)); return; }
         kids.push(el('div', 'nl-line nl-cmd', `${entry.prompt}${entry.cmd}`));
         if (entry.approximate && entry.lines.length) kids.push(el('div', 'nl-approx', 'approximate'));
-        entry.lines.forEach((text) => kids.push(outputLine(name, text)));
+        entry.lines.slice(0, shownOf(entry)).forEach((text) => kids.push(outputLine(name, text)));
+        if (entry.lines.length > shownOf(entry)) kids.push(el('div', 'nl-line', platform().more));
       });
       log.replaceChildren(...kids);
       ps.textContent = run.prompts[name];
@@ -114,6 +147,13 @@
     input.addEventListener('keydown', (e) => {
       const name = run.active;
       const history = run.history[name] || [];
+      const waiting = paused();
+      // Tab and shortcuts still work while paused, so focus is never trapped.
+      if (waiting && (e.key === 'Enter' || (e.key.length === 1 && !e.altKey && !e.metaKey))) {
+        e.preventDefault();
+        page(waiting, e.ctrlKey ? 'q' : e.key);
+        return;
+      }
       if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && history.length) {
         e.preventDefault();
         cursor = Math.min(history.length, Math.max(0, cursor + (e.key === 'ArrowUp' ? 1 : -1)));
@@ -125,7 +165,7 @@
         e.preventDefault();
         const line = input.value;
         input.value = '';
-        handlers.interrupt(name, line);
+        handlers.interrupt(name, line, Boolean(platform().liveInterrupt));
       } else if (e.key === 'Tab' && !e.shiftKey && input.value) {
         // Tab in an empty input moves focus out of the terminal.
         e.preventDefault();
