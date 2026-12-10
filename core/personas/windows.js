@@ -87,7 +87,8 @@ module.exports = function createWindows(network, device) {
     return notSimulated();
   }
 
-  function ping([target]) {
+  function ping(args) {
+    const target = args.find(isAddress) || args[args.length - 1];
     if (!isAddress(target)) {
       return approximate([`Ping request could not find host ${target || ''}. Please check the name and try again.`]);
     }

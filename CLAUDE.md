@@ -4,13 +4,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-FortiGate Troubleshooting Lab: an offline, single-user practice simulator for FortiOS 7.4 troubleshooting. Plain HTML/CSS/JS. The app has no runtime dependencies and no build step. `package.json` exists only for the Playwright dev dependency used by `e2e/`. No linter. Not a git repository.
+FortiGate Troubleshooting Lab: an offline, single-user practice simulator for FortiOS 7.4 troubleshooting. Plain HTML/CSS/JS. The app has no runtime dependencies and no build step. `package.json` exists only for the Playwright dev dependency used by `e2e/` and the `start`/`test` scripts. No linter. A local git repository (no remote).
+
+The Network Lab (`core/`, `server/`, `content/`) is the exception to the offline rule: it needs `npm start` (Node 26, no third-party packages). See `docs/adr/0003-local-server-and-sqlite.md`.
 
 It is used for NSE 4 (FortiOS 8.0) exam practice: troubleshooting tickets, configuration labs and an exam simulator. Read `docs/nse4-fos80-context.md` (exam blueprint, 8.0 CLI reference, source locations, content gaps) before planning or writing exam content. TKT-001 to TKT-004 and the command dataset still target 7.4; everything else targets 8.0.
 
 ## Commands
 
 - Run the app: open `index.html` in a browser (`file://`). Minimum window width 1024px.
+- Run the server: `npm start`, then http://127.0.0.1:4173/ (`PORT` changes the port).
+- Command catalogs: `python build_catalogs.py` regenerates `data/catalogs/*.json` from the lists in `docs/research/`. Never edit the JSON by hand.
 - Run unit tests: `node tests/run-all.cjs` (or `npm test`). The `FILES` list in that script is what runs, so add new test files there. Each file also runs alone. `ONLY=<substring>` runs only tests whose name contains it (shared `tests/harness.cjs`), e.g. `ONLY=conserve node tests/verify-engine.cjs`. They cover the engines, storage, quiz modules and `index.html` consistency (every script tag exists, every file has a tag, order rules, `QUIZ_FOR_SCENARIO` and the `LABS` list match the files).
 - Run browser tests: `npx playwright test` (specs in `e2e/`, opened over `file://`; first time `npm install` and `npx playwright install chromium`). They cover the UI: every view, a ticket CLI command, a lab, the exam, quiz, reference search, progress export. Each test fails on any console or page error.
 - Run one browser test: `npx playwright test -g "<title substring>"`.
@@ -52,6 +56,16 @@ Adding a lab touches: the file in `labs/`, its entry in `data/lab-diagrams.js`, 
 Exam simulator: `js/exam-engine.js` (pure), `exam/helpers.js` plus one file per blueprint domain, UI in `js/app-exam.js`. Questions are original, each with a `docs.fortinet.com` source.
 
 Adding a scenario touches: the new file in `scenarios/`, its `<script>` tag in `index.html`, `QUIZ_FOR_SCENARIO` in `js/app.js`, and `tests/verify-engine.cjs`. It also needs a device block in `data/device-models.js`. In `tests/verify-devices.cjs`, update the hardcoded scenario count, and add the id to `NO_HAND_STATUS` if the ticket has no `get.system.status` output. `tests/verify-coverage.cjs` requires every ticket to answer the commands in `tests/target-commands.cjs`; list unavoidable failures in its `KNOWN_GAPS`. A new command needs a node in `cli-tree.js` and handling in `cli-engine.js`.
+
+## Network Lab
+
+CommonJS, server side only; none of it is loaded by `index.html`.
+
+- `content/topologies/*.json` describe healthy networks; `content/scenarios/*.json` add faults, questions, a diagnosis, a solution and checks. `core/content.js` rejects unknown keys and names.
+- `core/net-sim.js` derives DHCP leases and reachability from configuration. `core/catalog.js` decides whether input is a documented command.
+- `core/personas/<os>.js` print from the simulator. A handler whose layout has no sample in `tests/golden-net/` (first line `SOURCE: <url>`) returns `approximate: true`. Unhandled but documented commands print `(output not simulated)`.
+- `core/session.js` is the only place that sees answers. `server/server.js` exposes it, serves an allow list of folders and listens on 127.0.0.1 only.
+- A new scenario needs only its JSON file: `tests/net/scenarios.cjs` checks that the healthy network passes, the faults break it, the solution fixes it and the view hides the answer.
 
 ## Invariants
 

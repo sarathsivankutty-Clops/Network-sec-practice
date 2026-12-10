@@ -180,7 +180,11 @@ module.exports = function createIos(network, device) {
   const HANDLERS = { exec: EXEC, config: CONFIG, if: INTERFACE };
   const handled = new Set([EXEC, CONFIG, INTERFACE].flatMap(Object.keys));
 
-  function execute(command, args) {
+  function execute(typed, rest) {
+    // The command list also holds "interface vlan", "interface tunnel" and so on.
+    const [, type, tail] = /^(interface) (.+)$/.exec(typed) || [];
+    const command = type || typed;
+    const args = type ? [...tail.split(' '), ...rest] : rest;
     if (command === 'end') { mode = 'exec'; return real(); }
     if (command === 'exit') { mode = mode === 'if' ? 'config' : 'exec'; return real(); }
     if (command.startsWith('do ')) {

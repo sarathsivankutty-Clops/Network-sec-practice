@@ -1,0 +1,87 @@
+'use strict';
+
+const assert = require('assert');
+const http = require('http');
+const { test, done } = require('../harness.cjs');
+const { createServer } = require('../../server/server.js');
+
+function request(port, method, url, { body, headers = {} } = {}) {
+  return new Promise((resolve, reject) => {
+    const req = http.request({ host: '127.0.0.1', port, method, path: url, headers: { 'content-type': 'application/json', ...headers } }, (res) => {
+      let text = '';
+      res.on('data', (chunk) => { text += chunk; });
+      res.on('end', () => resolve({ status: res.statusCode, text, json: () => JSON.parse(text) }));
+    });
+    req.on('error', reject);
+    req.end(typeof body === 'string' || body === undefined ? body : JSON.stringify(body));
+  });
+}
+
+async function main() {
+  const server = createServer();
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  const get = (url, options) => request(port, 'GET', url, options);
+  const post = (url, body, options) => request(port, 'POST', url, { body, ...options });
+
+  const list = await get('/api/scenarios');
+  const created = await post('/api/sessions', { scenarioId: 'e04' });
+  const base = `/api/sessions/${created.json().sessionId}`;
+  const ipconfig = await post(`${base}/command`, { device: 'PC-HR', line: 'ipconfig' });
+  const help = await post(`${base}/help`, { device: 'CORE-SW1', line: 'show ip ?' });
+  const complete = await post(`${base}/complete`, { device: 'CORE-SW1', line: 'show ip interface br' });
+  const answer = await post(`${base}/answer`, { questionId: 'q2', value: '20' });
+  const check = await post(`${base}/check`, {});
+  const diagnosis = await post(`${base}/diagnosis`, { device: 'ACC-SW2', category: 'vlan' });
+  const reset = await post(`${base}/reset`, {});
+  const bad = {
+    json: await post(`${base}/command`, '{'),
+    session: await post('/api/sessions/nope/check', {}),
+    action: await post(`${base}/constructor`, {}),
+    device: await post(`${base}/command`, { device: '__proto__', line: 'ping' }),
+    line: await post(`${base}/command`, { device: 'PC-HR', line: 5 }),
+    scenario: await post('/api/sessions', { scenarioId: '../../package' }),
+    host: await get('/api/scenarios', { headers: { host: 'evil.example' } }),
+    type: await post('/api/sessions', { scenarioId: 'e04' }, { headers: { 'content-type': 'text/plain' } }),
+    large: await post(`${base}/command`, { device: 'PC-HR', line: 'a'.repeat(100000) }),
+  };
+  const files = {
+    index: await get('/'),
+    script: await get('/js/app.js'),
+    outside: await get('/..%2f..%2fpackage.json'),
+    sneaky: await get('/js/..%2fcore%2fsession.js'),
+    backslash: await get('/js/..%5ccore%5csession.js'),
+    content: await get('/content/scenarios/e04.json'),
+    broken: await get('/%E0%A4%A'),
+  };
+  const after = await get('/api/scenarios');
+  server.close();
+
+  test('lists and creates sessions without the answer', () => {
+    assert.deepStrictEqual(list.json(), [{ id: 'e04', title: 'HR PCs get no address; static addresses work', level: 2, topology: 't1' }]);
+    assert.strictEqual(created.status, 200);
+    assert(!created.text.includes('helpers'), 'view must not carry device configuration');
+  });
+  test('every action answers', () => {
+    assert(ipconfig.json().lines.some((l) => l.includes('169.254.')));
+    assert(help.json().words.includes('route'));
+    assert.strictEqual(complete.json().line, 'show ip interface brief ');
+    assert.deepStrictEqual(answer.json(), { correct: true });
+    assert.strictEqual(check.json().passed, false);
+    assert.strictEqual(diagnosis.json().attemptsLeft, 2);
+    assert.strictEqual(reset.json().view.id, 'e04');
+  });
+  test('bad requests are 4xx', () => {
+    const status = Object.fromEntries(Object.entries(bad).map(([k, r]) => [k, r.status]));
+    assert.deepStrictEqual(status, { json: 400, session: 404, action: 404, device: 404, line: 400, scenario: 404, host: 403, type: 415, large: 413 });
+  });
+  test('only the web folders are served', () => {
+    assert.strictEqual(files.index.status, 200);
+    assert.strictEqual(files.script.status, 200);
+    ['outside', 'sneaky', 'backslash', 'content', 'broken'].forEach((k) => assert(files[k].status >= 400 && files[k].status < 500, `${k} ${files[k].status}`));
+  });
+  test('the server still answers', () => assert.strictEqual(after.status, 200));
+  done();
+}
+
+main().catch((err) => { console.error(err); process.exit(1); });

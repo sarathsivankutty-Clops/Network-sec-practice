@@ -88,6 +88,10 @@ test('windows: ipconfig, release and renew follow the network', () => {
   assert.strictEqual(pc.prompt(), 'C:\\Users\\user>');
 });
 
+test('windows: ping finds the address among options', () => {
+  assert(text(on('PC-HR').run('ping -n 4 10.1.50.10')).includes('Reply from 10.1.50.10'));
+});
+
 test('windows: unknown and unhandled input', () => {
   assert.strictEqual(on('PC-HR').run('ipconf').lines[0], "'ipconf' is not recognized as an internal or external command,");
   assert.deepStrictEqual(on('PC-HR').run('netsh interface show interface'), { lines: ['(output not simulated)'], approximate: true });
@@ -118,6 +122,14 @@ test('ios: abbreviated fix restores the lease', () => {
   run(sw, 'ip helper 10.1.50.10', 'end');
   assert.strictEqual(sw.prompt(), 'CORE-SW1#');
   assert(network.dhcp('PC-HR').ok);
+});
+
+test('ios: interface names typed in full', () => {
+  for (const line of ['interface vlan 20', 'interface Vlan20', 'interface gigabitethernet 0/1']) {
+    const sw = on('CORE-SW1');
+    run(sw, 'configure terminal', line);
+    assert.strictEqual(sw.prompt(), 'CORE-SW1(config-if)#', line);
+  }
 });
 
 test('ios: layer 2 changes act on the network', () => {
