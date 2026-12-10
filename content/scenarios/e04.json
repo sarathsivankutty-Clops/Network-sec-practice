@@ -1,0 +1,21 @@
+{
+  "id": "e04",
+  "topology": "t1",
+  "level": 2,
+  "title": "HR PCs get no address; static addresses work",
+  "symptom": "Since this morning nobody in HR can connect. Finance is fine.",
+  "faults": [{ "device": "CORE-SW1", "interface": "Vlan20", "key": "helpers", "value": [] }],
+  "questions": [
+    { "id": "q1", "type": "device", "text": "Which device should relay the DHCP request from HR?", "answer": "CORE-SW1" },
+    { "id": "q2", "type": "text", "text": "Which VLAN number is PC-HR in?", "answer": "20" }
+  ],
+  "diagnosis": { "device": "CORE-SW1", "category": "dhcp" },
+  "solution": [
+    { "device": "CORE-SW1", "commands": ["configure terminal", "interface vlan 20", "ip helper-address 10.1.50.10", "end"] }
+  ],
+  "checks": [
+    { "type": "dhcp", "device": "PC-HR", "expect": true },
+    { "type": "dhcp", "device": "PC-FIN", "expect": true },
+    { "type": "ping", "device": "PC-HR", "to": "10.1.50.10", "expect": true }
+  ]
+}

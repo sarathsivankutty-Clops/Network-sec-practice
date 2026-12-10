@@ -1,0 +1,31 @@
+{
+  "id": "t1",
+  "devices": {
+    "PC-HR": { "os": "windows", "kind": "pc", "x": 90, "y": 60, "interfaces": { "eth0": { "dhcp": true } } },
+    "PC-FIN": { "os": "windows", "kind": "pc", "x": 90, "y": 210, "interfaces": { "eth0": { "dhcp": true } } },
+    "ACC-SW2": { "os": "ios", "kind": "switch", "x": 320, "y": 135, "interfaces": {
+      "Gi0/5": { "mode": "access", "vlan": 20 },
+      "Gi0/6": { "mode": "access", "vlan": 10 },
+      "Gi0/24": { "mode": "trunk", "allowed": [10, 20, 50] }
+    } },
+    "CORE-SW1": { "os": "ios", "kind": "switch", "x": 560, "y": 135, "interfaces": {
+      "Gi0/1": { "mode": "trunk", "allowed": [10, 20, 50] },
+      "Gi0/10": { "mode": "access", "vlan": 50 },
+      "Vlan10": { "ip": "10.1.10.1/24", "helpers": ["10.1.50.10"] },
+      "Vlan20": { "ip": "10.1.20.1/24", "helpers": ["10.1.50.10"] },
+      "Vlan50": { "ip": "10.1.50.1/24", "helpers": [] }
+    } },
+    "DC01": { "os": "windows", "kind": "server", "x": 800, "y": 135,
+      "interfaces": { "eth0": { "ip": "10.1.50.10/24", "gateway": "10.1.50.1" } },
+      "dhcpScopes": [
+        { "subnet": "10.1.10.0/24", "start": "10.1.10.50", "gateway": "10.1.10.1" },
+        { "subnet": "10.1.20.0/24", "start": "10.1.20.50", "gateway": "10.1.20.1" }
+      ] }
+  },
+  "links": [
+    ["PC-HR:eth0", "ACC-SW2:Gi0/5"],
+    ["PC-FIN:eth0", "ACC-SW2:Gi0/6"],
+    ["ACC-SW2:Gi0/24", "CORE-SW1:Gi0/1"],
+    ["DC01:eth0", "CORE-SW1:Gi0/10"]
+  ]
+}
