@@ -3,7 +3,7 @@
 // One run of a scenario. Answers, faults and the solution stay in here until the
 // diagnosis is confirmed or given up.
 
-const { loadScenario, loadTopology } = require('./content.js');
+const { CATEGORIES, loadScenario, loadTopology } = require('./content.js');
 const { createNetwork } = require('./net-sim.js');
 const { createPersona } = require('./personas/index.js');
 
@@ -58,7 +58,8 @@ function createSession(scenarioId, mode = 'guided') {
     }));
     const { id, title, symptom, level } = scenario;
     const questions = scenario.questions.map(({ id: qid, type, text }) => ({ id: qid, type, text }));
-    return { id, title, symptom, level, devices, links: topology.links, questions };
+    const categories = Object.entries(CATEGORIES).map(([cid, name]) => ({ id: cid, label: name }));
+    return { id, title, symptom, level, devices, links: topology.links, questions, categories };
   }
 
   function run(device, line) {

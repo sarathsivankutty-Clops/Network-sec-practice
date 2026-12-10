@@ -11,6 +11,9 @@ const OSES = ['windows', 'ios', 'linux', 'fortios'];
 const KINDS = ['pc', 'server', 'switch', 'router', 'firewall', 'cloud'];
 const CHECK_TYPES = ['dhcp', 'ping'];
 const QUESTION_TYPES = ['device', 'text'];
+const CATEGORIES = {
+  vlan: 'VLAN / trunk', dhcp: 'DHCP', dns: 'DNS', routing: 'Routing', policy: 'Firewall policy', interface: 'Interface / cabling',
+};
 const INTERFACE_KEYS = ['dhcp', 'ip', 'gateway', 'mode', 'vlan', 'allowed', 'helpers', 'shutdown'];
 
 function fail(file, at, problem) {
@@ -83,6 +86,7 @@ function validateScenario(scenario, topology) {
   });
   keys(file, 'diagnosis', scenario.diagnosis, ['device', 'category']);
   device('diagnosis.device', scenario.diagnosis.device);
+  oneOf(file, 'diagnosis.category', scenario.diagnosis.category, Object.keys(CATEGORIES));
   list(file, 'solution', scenario.solution).forEach((step, i) => {
     keys(file, `solution[${i}]`, step, ['device', 'commands']);
     device(`solution[${i}].device`, step.device);
@@ -118,4 +122,4 @@ const listScenarios = () => fs.readdirSync(path.join(CONTENT, 'scenarios'))
   .map((f) => f.slice(0, -5))
   .sort();
 
-module.exports = { loadTopology, loadScenario, listScenarios, validateTopology, validateScenario };
+module.exports = { CATEGORIES, loadTopology, loadScenario, listScenarios, validateTopology, validateScenario };

@@ -7,7 +7,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
-const { listScenarios, loadScenario } = require('../core/content.js');
+const { listScenarios, loadScenario, loadTopology } = require('../core/content.js');
 const { createSession } = require('../core/session.js');
 
 const ROOT = path.join(__dirname, '..');
@@ -68,8 +68,8 @@ function api(sessions) {
   return async function route(req, pathname) {
     if (pathname === '/api/scenarios' && req.method === 'GET') {
       return listScenarios().map((id) => {
-        const { title, level, topology } = loadScenario(id);
-        return { id, title, level, topology };
+        const { title, symptom, level, topology } = loadScenario(id);
+        return { id, title, symptom, level, topology, devices: Object.keys(loadTopology(topology).devices) };
       });
     }
     if (req.method !== 'POST') throw new HttpError(404, 'not found');

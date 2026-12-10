@@ -58,7 +58,9 @@ async function main() {
   server.close();
 
   test('lists and creates sessions without the answer', () => {
-    assert.deepStrictEqual(list.json(), [{ id: 'e04', title: 'HR PCs get no address; static addresses work', level: 2, topology: 't1' }]);
+    const [first] = list.json();
+    assert.deepStrictEqual(Object.keys(first), ['id', 'title', 'symptom', 'level', 'topology', 'devices']);
+    assert.deepStrictEqual(first.devices, ['PC-HR', 'PC-FIN', 'ACC-SW2', 'CORE-SW1', 'DC01']);
     assert.strictEqual(created.status, 200);
     assert(!created.text.includes('helpers'), 'view must not carry device configuration');
   });

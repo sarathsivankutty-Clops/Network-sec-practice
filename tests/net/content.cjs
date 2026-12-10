@@ -25,6 +25,7 @@ test('a typo names the file, field and value', () => {
   assert.throws(broken((s) => { s.symptoms = 'x'; }), /e04: symptoms: unknown key/);
   assert.throws(broken((s) => { delete s.checks; }), /e04: checks: missing/);
   assert.throws(broken((s) => { s.checks[0].type = 'dns'; }), /checks\[0\]\.type: unknown value "dns"/);
+  assert.throws(broken((s) => { s.diagnosis.category = 'dchp'; }), /diagnosis\.category: unknown value "dchp"/);
   assert.throws(broken((s) => { s.solution[0].device = 'R9'; }), /solution\[0\]\.device: unknown device "R9"/);
 });
 

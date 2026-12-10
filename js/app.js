@@ -78,6 +78,7 @@
     file: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>',
     kb: '<path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/>',
     edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+    network: '<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>',
     flask: '<path d="M9 3h6M10 3v6L4 19a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     flag: '<path d="M4 22V4M4 4h12l-2 4 2 4H4"/>'
@@ -299,6 +300,7 @@
     { id: 'workspace', label: 'Ticket', icon: 'terminal' },
     { id: 'scenarios', label: 'Scenarios', icon: 'list' },
     { id: 'labs', label: 'Labs', icon: 'flask' },
+    { id: 'netlab', label: 'Network Lab', icon: 'network' },
     { id: 'exam', label: 'Exam', icon: 'file' },
     { id: 'quiz', label: 'Quiz', icon: 'cards' },
     { id: 'progress', label: 'Progress', icon: 'chart' },
@@ -334,6 +336,7 @@
 
   async function navigate(view) {
     if (view === app.view && view !== 'quiz') return;
+    if (app.view === 'netlab' && view !== 'netlab' && !await netlab.leave()) return;
     if (app.view === 'workspace' && view !== 'workspace' && app.run) {
       if (interviewActive()) {
         const ok = await openDialog({
@@ -374,7 +377,7 @@
     renderRail();
     renderBanners();
     const main = document.getElementById('main');
-    const views = { home: viewHome, scenarios: viewScenarios, workspace: viewWorkspace, quiz: quiz.view, progress: progress.view, reference: reference.view, labs: () => window.FGTLabsView({ h, swap, icon, provBadge, copyText, announce, openDialog, rerender: render, hero, diagramSVG }), exam: () => window.FGTExamView({ h, swap, icon, announce, openDialog, hero }) };
+    const views = { home: viewHome, scenarios: viewScenarios, workspace: viewWorkspace, quiz: quiz.view, progress: progress.view, reference: reference.view, netlab: netlab.view, labs: () => window.FGTLabsView({ h, swap, icon, provBadge, copyText, announce, openDialog, rerender: render, hero, diagramSVG }), exam: () => window.FGTExamView({ h, swap, icon, announce, openDialog, hero }) };
     swap(main, (views[app.view] || viewHome)());
     applySettings();
     if (app.view === 'workspace' && app.run) afterWorkspaceMount();
@@ -1719,10 +1722,11 @@
 
   /* ------------------------------------------------------------ boot */
 
-  const ui = { $, app, h, icon, announce, provBadge, render, interviewActive, DATA, PROV, SCENARIOS, MODE_LABEL, fmtTime, download, pickImport, confirmReset, startRun };
+  const ui = { $, app, h, swap, openDialog, icon, announce, provBadge, render, interviewActive, DATA, PROV, SCENARIOS, MODE_LABEL, fmtTime, download, pickImport, confirmReset, startRun };
   const quiz = window.FGTQuizView(ui);
   const progress = window.FGTProgressView(ui);
   const reference = window.FGTReferenceView(ui);
+  const netlab = window.FGTNetLabView(ui);
 
   applySettings();
   render();

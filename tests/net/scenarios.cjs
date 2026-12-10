@@ -65,6 +65,10 @@ test('the debrief waits for a correct or a third wrong diagnosis', () => {
   assert.deepStrictEqual(right.debrief.answers, [{ id: 'q1', answer: 'CORE-SW1' }, { id: 'q2', answer: '20' }]);
 });
 
+test('the view offers every diagnosis category', () => {
+  assert(createSession('e04').view().categories.some((c) => c.id === 'dhcp' && c.label === 'DHCP'));
+});
+
 test('unknown input is reported, not guessed', () => {
   assert.throws(() => createSession('e04', 'cheat'), /mode/);
   assert.throws(() => createSession('e04').run('R9', 'show version'), /unknown device/);

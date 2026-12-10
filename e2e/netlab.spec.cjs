@@ -1,0 +1,189 @@
+const { test, expect } = require('@playwright/test');
+const { pathToFileURL } = require('url');
+const path = require('path');
+
+const SERVER = 'http://127.0.0.1:4183/';
+const FILE = pathToFileURL(path.join(__dirname, '..', 'index.html')).href;
+
+test.beforeEach(async ({ page }) => {
+  const problems = [];
+  page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
+  page.on('console', (m) => { if (m.type() === 'error') problems.push(`console: ${m.text()}`); });
+  page.problems = problems;
+});
+
+test.afterEach(async ({ page }) => {
+  expect(page.problems, 'no console or page errors').toEqual([]);
+});
+
+const rail = (page, name) => page.locator('.rail-item', { hasText: name }).first();
+const tab = (page, name) => page.getByRole('tab', { name });
+const node = (page, name) => page.getByRole('button', { name: `Open CLI of ${name}` });
+const output = (page) => page.locator('.nl-out');
+const cli = (page) => page.getByLabel('CLI command');
+const dialog = (page) => page.locator('#dlg');
+
+async function start(page, mode = 'Guided') {
+  await page.goto(SERVER);
+  await rail(page, 'Network Lab').click();
+  await page.getByRole('button', { name: mode, exact: true }).click();
+  await page.getByRole('button', { name: 'Start' }).click();
+  await expect(page.locator('.nl-head h1')).toContainText('E04');
+}
+
+async function type(page, line) {
+  await cli(page).fill(line);
+  await cli(page).press('Enter');
+}
+
+test('over file:// the Network Lab asks for the server', async ({ page }) => {
+  await page.goto(FILE);
+  await rail(page, 'Network Lab').click();
+  await expect(page.locator('#main')).toContainText('npm start');
+});
+
+test('the picker lists the scenario without its cause', async ({ page }) => {
+  await page.goto(SERVER);
+  await rail(page, 'Network Lab').click();
+  await expect(page.locator('#main')).toContainText('E04');
+  await expect(page.locator('#main')).toContainText('HR PCs get no address');
+  await expect(page.locator('#main')).toContainText('Level 2');
+  await expect(page.locator('#main')).not.toContainText('helper');
+});
+
+test('map and tabs open devices by mouse and keyboard', async ({ page }) => {
+  await start(page);
+  await expect(page.locator('.nl')).toContainText('Select a device');
+  await node(page, 'PC-HR').click();
+  await node(page, 'CORE-SW1').focus();
+  await page.keyboard.press('Enter');
+  await expect(tab(page, 'CORE-SW1')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('.nl-tip')).toContainText('Vlan20 10.1.20.1/24');
+  await page.keyboard.press('Alt+1');
+  await expect(tab(page, 'PC-HR')).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('Alt+t');
+  await expect(page.locator('.nl-topo')).toBeHidden();
+});
+
+test('at 1024px the map starts hidden', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await start(page);
+  await expect(page.locator('.nl-topo')).toBeHidden();
+  await page.keyboard.press('Alt+t');
+  await expect(page.locator('.nl-topo')).toBeVisible();
+  await node(page, 'CORE-SW1').click();
+  await expect(page.locator('.nl-topo')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Show topology (Alt+T)' })).toBeInViewport();
+});
+
+test('the console behaves like each platform', async ({ page }) => {
+  await start(page);
+  await node(page, 'PC-HR').click();
+  await expect(page.locator('.nl-console')).toHaveAttribute('data-os', 'windows');
+  await type(page, 'ipconfig');
+  await expect(output(page)).toContainText('169.254.');
+  await expect(output(page)).toContainText('approximate');
+  await cli(page).press('ArrowUp');
+  await expect(cli(page)).toHaveValue('ipconfig');
+  await type(page, 'cls');
+  await expect(output(page)).not.toContainText('169.254.');
+
+  await node(page, 'CORE-SW1').click();
+  await expect(page.locator('.nl-console')).toHaveAttribute('data-os', 'ios');
+  await type(page, 'sh ip int br');
+  await expect(output(page)).toContainText('Vlan20');
+  await cli(page).fill('show ip ');
+  await cli(page).press('?');
+  await expect(output(page)).toContainText('route');
+  await expect(cli(page)).toHaveValue('show ip ');
+  await cli(page).fill('show ip interface br');
+  await cli(page).press('Tab');
+  await expect(cli(page)).toHaveValue('show ip interface brief ');
+  await cli(page).press('Control+c');
+  await expect(output(page)).toContainText('show ip interface brief ^C');
+  await expect(cli(page)).toHaveValue('');
+  await type(page, 'conf t');
+  await expect(page.locator('.nl-ps')).toHaveText('CORE-SW1(config)#');
+  await expect(tab(page, 'CORE-SW1')).toContainText('*');
+});
+
+test('typed ahead commands run in order and stay with their device', async ({ page }) => {
+  await start(page);
+  await node(page, 'CORE-SW1').click();
+  await page.route('**/command', async (route) => { await new Promise((r) => setTimeout(r, 300)); await route.continue(); });
+  await type(page, 'configure terminal');
+  await type(page, 'interface vlan 20');
+  await node(page, 'PC-HR').click();
+  await expect(tab(page, 'CORE-SW1')).toContainText('•');
+  await expect(output(page)).not.toContainText('configure terminal');
+  await tab(page, 'CORE-SW1').click();
+  await expect(page.locator('.nl-ps')).toHaveText('CORE-SW1(config-if)#');
+  await expect(output(page)).toContainText('CORE-SW1(config)#interface vlan 20');
+});
+
+test('a full run: answer, keep evidence, diagnose, fix, check and reset', async ({ page }) => {
+  await start(page);
+  await page.getByRole('radio', { name: 'CORE-SW1' }).check();
+  await expect(page.locator('.nl-q').first()).toContainText('Correct');
+  const second = page.locator('.nl-q').nth(1);
+  await second.getByRole('textbox').fill('10');
+  await second.getByRole('button', { name: 'Answer' }).click();
+  await expect(second).toContainText('Not correct');
+  await expect(second).not.toContainText('20');
+
+  await page.getByRole('button', { name: 'Confirm diagnosis' }).click();
+  await expect(dialog(page)).toContainText('evidence');
+  await dialog(page).getByRole('button', { name: 'OK' }).click();
+
+  await node(page, 'PC-HR').click();
+  await type(page, 'ipconfig');
+  await output(page).getByText('169.254.').click();
+  await expect(page.locator('.nl-evidence li')).toHaveCount(1);
+
+  await page.getByLabel('Faulty device').selectOption('ACC-SW2');
+  await page.getByLabel('Category').selectOption('vlan');
+  await page.getByRole('button', { name: 'Confirm diagnosis' }).click();
+  await expect(dialog(page)).toContainText('2 attempts left');
+  await dialog(page).getByRole('button', { name: 'OK' }).click();
+  await page.getByLabel('Faulty device').selectOption('CORE-SW1');
+  await page.getByLabel('Category').selectOption('dhcp');
+  await page.getByRole('button', { name: 'Confirm diagnosis' }).click();
+  await expect(dialog(page)).toContainText('ip helper-address 10.1.50.10');
+  await dialog(page).getByRole('button', { name: 'OK' }).click();
+
+  await node(page, 'CORE-SW1').click();
+  for (const line of ['configure terminal', 'interface vlan 20', 'ip helper-address 10.1.50.10', 'end']) await type(page, line);
+  await expect(page.locator('.nl-ps')).toHaveText('CORE-SW1#');
+  await page.getByRole('button', { name: 'Check fix' }).click();
+  await expect(dialog(page).locator('.nl-bad')).toHaveCount(0);
+  await expect(dialog(page).locator('.nl-ok')).toHaveCount(3);
+  await dialog(page).getByRole('button', { name: 'OK' }).click();
+
+  await page.getByRole('button', { name: 'Reset network' }).click();
+  await dialog(page).getByRole('button', { name: 'Reset', exact: true }).click();
+  await expect(output(page)).toContainText('Network reset');
+  await page.getByRole('button', { name: 'Check fix' }).click();
+  await expect(dialog(page).locator('.nl-bad').first()).toBeVisible();
+});
+
+test('leaving mid-run asks first', async ({ page }) => {
+  await start(page);
+  await rail(page, 'Home').click();
+  await dialog(page).getByRole('button', { name: 'Stay' }).click();
+  await expect(page.locator('.nl')).toBeVisible();
+  await rail(page, 'Home').click();
+  await dialog(page).getByRole('button', { name: 'Leave' }).click();
+  await expect(page.locator('.nl')).toHaveCount(0);
+});
+
+test('a lost run offers to start again', async ({ page }) => {
+  await start(page);
+  await node(page, 'PC-HR').click();
+  await page.route('**/command', (route) => route.fulfill({ status: 404, contentType: 'application/json', body: '{"error":"not found"}' }));
+  await type(page, 'ipconfig');
+  await expect(page.locator('.nl')).toContainText('no longer has this run');
+  await page.unroute('**/command');
+  await page.getByRole('button', { name: 'Start again' }).click();
+  await expect(page.locator('.nl')).toContainText('Select a device');
+  page.problems.length = 0; // the browser logs the 404 itself
+});
