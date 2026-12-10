@@ -186,4 +186,12 @@ test('fortios: looking at the config keeps narrowed policies and unreachable rou
   assert.strictEqual(network.config('FGT-HQ').routes.length, 3);
 });
 
+test('names that are object keys are just unknown names', () => {
+  const { network, out } = lab();
+  assert.strictEqual(out('LOG01', 'ping constructor'), 'ping: constructor: Name or service not known');
+  assert.strictEqual(out('LOG01', 'systemctl status constructor'), 'Unit constructor.service could not be found.');
+  out('CORE-SW1', 'conf t', 'int vlan 20', 'ip access-group constructor in', 'end');
+  assert(network.ping('PC-HR', '8.8.8.8').ok, 'an access list that does not exist filters nothing');
+});
+
 done();

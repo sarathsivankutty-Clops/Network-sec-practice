@@ -153,7 +153,8 @@ function createNetwork(topology, faults) {
   // Returns the name of the access list that drops the packet, or null.
   function blockedBy(device, iface, key, packet) {
     const name = devices[device].interfaces[iface][key];
-    const rules = name && (devices[device].acls || {})[name];
+    const acls = devices[device].acls || {};
+    const rules = name && Object.hasOwn(acls, name) && acls[name];
     if (!rules) return null;
     const hit = rules.find((rule) => inside(rule.src, packet.src) && inside(rule.dst, packet.dst));
     return hit && hit.action === 'permit' ? null : name;

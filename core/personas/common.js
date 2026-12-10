@@ -32,7 +32,8 @@ function lookup(network, device, name, server) {
   const owner = network.deviceNames().find((n) => network.addresses(n).some((a) => a.ip === address));
   const target = owner && network.config(owner);
   const answered = Boolean(target && target.records && target.services.dns.running && network.ping(device, address).ok);
-  return { server: address, answered, ip: answered ? target.records[name.toLowerCase().replace(/\.$/, '')] || null : null };
+  const key = name.toLowerCase().replace(/\.$/, '');
+  return { server: address, answered, ip: answered && Object.hasOwn(target.records, key) ? target.records[key] : null };
 }
 
 module.exports = { real, approximate, notSimulated, isAddress, maskOf, bitsOf, networkOf, macOf, lookup };

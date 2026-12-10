@@ -68,7 +68,7 @@ module.exports = function createLinux(network, device) {
   function systemctl([verb, unit = '']) {
     if (!['status', 'restart', 'start', 'stop'].includes(verb) || !unit) return notSimulated();
     const name = unit.replace(/\.service$/, '');
-    const service = services()[name];
+    const service = Object.hasOwn(services(), name) && services()[name];
     if (!service) return approximate([`Unit ${name}.service could not be found.`]);
     if (verb !== 'status') {
       network.update(device, 'services', { ...services(), [name]: { ...service, running: verb !== 'stop' } });
