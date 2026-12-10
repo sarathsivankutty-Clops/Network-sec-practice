@@ -94,6 +94,9 @@ test('the console behaves like each platform', async ({ page }) => {
   await expect(output(page)).toContainText('Vlan20');
   await cli(page).fill('show ip ');
   await cli(page).press('?');
+  await expect(output(page)).toContainText('--More--');
+  // IOS lists this help a screen at a time; Space shows the next one.
+  while ((await output(page).textContent()).includes('--More--')) await cli(page).press('Space');
   await expect(output(page)).toContainText('route');
   await expect(cli(page)).toHaveValue('show ip ');
   await cli(page).fill('show ip interface br');
