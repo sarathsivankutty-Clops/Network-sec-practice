@@ -13,15 +13,16 @@ const dashed = (name) => macOf(name).toUpperCase().replace(/:/g, '-');
 module.exports = function createWindows(network, device) {
   const catalog = loadCatalog('windows');
   const { kind, interfaces } = network.config(device);
+  // shortcut: only the first adapter is shown, add the others when a server has two.
   const iface = Object.keys(interfaces)[0];
   const user = kind === 'server' ? 'Administrator' : 'user';
 
   const prompt = () => `C:\\Users\\${user}>`;
 
   function address() {
-    const port = network.config(device).interfaces[iface];
+    const port = network.config(device).interfaces[iface] || {};
     if (!port.dhcp) {
-      const [ip, bits] = port.ip.split('/');
+      const [ip, bits] = (port.ip || '0.0.0.0/0').split('/');
       return { dhcp: false, apipa: false, ip, mask: maskOf(Number(bits)), gateway: port.gateway || '' };
     }
     const lease = network.dhcp(device);
@@ -164,7 +165,7 @@ module.exports = function createWindows(network, device) {
     return approximate(['', 'ScopeId         Free  InUse  Reserved', '-------         ----  -----  --------',
       ...scopes.map((s) => {
         const used = network.deviceNames().filter((n) => Object.values(network.config(n).interfaces).some((i) => i.dhcp))
-          .filter((n) => network.dhcp(n).ip === s.start).length;
+          .filter((n) => { const lease = network.dhcp(n); return lease.ok && lease.gateway === s.gateway; }).length;
         return `${s.subnet.split('/')[0].padEnd(16)}${String(200 - used).padEnd(6)}${String(used).padEnd(7)}0`;
       }), '']);
   }

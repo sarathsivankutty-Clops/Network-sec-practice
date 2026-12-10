@@ -9,7 +9,7 @@ const path = require('path');
 const CONTENT = path.join(__dirname, '..', 'content');
 const OSES = ['windows', 'ios', 'linux', 'fortios', 'none']; // none: no CLI, such as a provider cloud
 const KINDS = ['pc', 'server', 'switch', 'router', 'firewall', 'cloud'];
-const CHECK_TYPES = ['dhcp', 'ping'];
+const CHECK_TYPES = ['dhcp', 'ping', 'dns', 'service'];
 const QUESTION_TYPES = ['device', 'text'];
 const CATEGORIES = {
   vlan: 'VLAN / trunk', dhcp: 'DHCP', dns: 'DNS', routing: 'Routing', policy: 'Firewall policy', interface: 'Interface / cabling',
@@ -77,10 +77,16 @@ function validateScenario(scenario, topology) {
 
   list(file, 'faults', scenario.faults).forEach((fault, i) => {
     const at = `faults[${i}]`;
-    keys(file, at, fault, ['device', 'interface', 'key', 'value']);
+    keys(file, at, fault, ['device', 'key', 'value'], ['interface']);
     device(`${at}.device`, fault.device);
-    oneOf(file, `${at}.interface`, fault.interface, Object.keys(topology.devices[fault.device].interfaces), 'interface');
-    oneOf(file, `${at}.key`, fault.key, INTERFACE_KEYS, 'key');
+    const target = topology.devices[fault.device];
+    if (fault.interface) {
+      oneOf(file, `${at}.interface`, fault.interface, Object.keys(target.interfaces), 'interface');
+      oneOf(file, `${at}.key`, fault.key, INTERFACE_KEYS, 'key');
+    } else {
+      oneOf(file, `${at}.key`, fault.key, DEVICE_KEYS, 'key');
+      validateDevice(file, at, { ...target, [fault.key]: fault.value });
+    }
   });
   list(file, 'questions', scenario.questions).forEach((question, i) => {
     const at = `questions[${i}]`;
@@ -98,10 +104,11 @@ function validateScenario(scenario, topology) {
   });
   list(file, 'checks', scenario.checks).forEach((check, i) => {
     const at = `checks[${i}]`;
-    keys(file, at, check, ['type', 'device', 'expect'], ['to']);
+    keys(file, at, check, ['type', 'device', 'expect'], ['to', 'name', 'subnet']);
     oneOf(file, `${at}.type`, check.type, CHECK_TYPES);
     device(`${at}.device`, check.device);
     if (check.type === 'ping' && !check.to) fail(file, `${at}.to`, 'missing');
+    if (['dns', 'service'].includes(check.type) && !check.name) fail(file, `${at}.name`, 'missing');
   });
   return scenario;
 }

@@ -15,6 +15,8 @@ const { real, approximate, notSimulated, isAddress, maskOf, bitsOf, networkOf, m
 
 const SCHEMA = SCHEMA_MODULE.SCHEMA || SCHEMA_MODULE;
 const ADDRESS_ALL = 'all';
+const ICMP = 1; // the only protocol the model sends
+const IDLE_RESOURCES = require('../../data/device-models.js')['implicit-deny'].resources;
 
 const withMask = (cidr) => {
   const [ip, bits] = cidr.split('/');
@@ -56,7 +58,7 @@ function initialScript(network, device) {
 
 module.exports = function createFortios(network, device) {
   const shell = ConfigEngine.createConfig(SCHEMA, initialScript(network, device));
-  const flow = { enabled: false, filter: null, left: 0, traces: 0 };
+  const flow = { enabled: false, filter: {}, left: 0, traces: 0 };
   let sniffer = null;
   let pending = [];
 
@@ -72,7 +74,8 @@ module.exports = function createFortios(network, device) {
 
   function apply() {
     shell.entries('system interface').forEach((port) => {
-      if (port.ip) network.set(device, port.id, 'ip', asCidr(port.ip));
+      // 0.0.0.0 0.0.0.0 means no address, not a route to everything.
+      network.set(device, port.id, 'ip', port.ip && !port.ip.startsWith('0.0.0.0 ') ? asCidr(port.ip) : null);
       network.set(device, port.id, 'shutdown', port.status === 'down');
     });
     network.update(device, 'routes', shell.entries('router static')
@@ -93,18 +96,27 @@ module.exports = function createFortios(network, device) {
 
   /* ------------------------------------------------ debug flow and sniffer */
 
-  const wanted = (event, address) => !address || event.src === address || event.dst === address;
+  // addr, saddr and daddr match the packet as it arrived or as it leaves.
+  const matches = (event, { addr, saddr, daddr, proto }) => {
+    const packets = [event, event.egress];
+    return (!addr || packets.some((p) => p.src === addr || p.dst === addr))
+      && (!saddr || packets.some((p) => p.src === saddr))
+      && (!daddr || packets.some((p) => p.dst === daddr))
+      && (!proto || proto === ICMP);
+  };
 
-  network.onPacket((event) => {
-    if (event.device !== device) return;
+  function sniff(event) {
     const kind = event.reply ? 'echo reply' : 'echo request';
-    if (sniffer && wanted(event, sniffer.host)) {
-      const line = (iface, dir) => `${(sniffer.count / 1000).toFixed(6)} ${iface} ${dir} ${event.src} -> ${event.dst}: icmp: ${kind}`;
-      sniffer.count += 1;
-      pending.push(line(event.inIface, 'in'));
-      if (event.verdict === 'accept' || event.verdict === 'forward') pending.push(line(event.outIface, 'out'));
-    }
-    if (!flow.enabled || !flow.left || !wanted(event, flow.filter)) return;
+    const forwarded = event.verdict === 'accept' || event.verdict === 'forward';
+    const seen = [[event.inIface, 'in', event], ...(forwarded ? [[event.outIface, 'out', event.egress]] : [])]
+      .filter(([iface]) => sniffer.iface === 'any' || sniffer.iface === iface);
+    if (!seen.length) return;
+    sniffer.count += 1;
+    const time = (sniffer.count / 1000).toFixed(6);
+    seen.forEach(([iface, dir, p]) => pending.push(`${time} ${iface} ${dir} ${p.src} -> ${p.dst}: icmp: ${kind}`));
+  }
+
+  function trace(event) {
     flow.left -= 1;
     flow.traces += 1;
     const head = (func) => `id=65308 trace_id=${flow.traces} func=${func} msg=`;
@@ -112,7 +124,14 @@ module.exports = function createFortios(network, device) {
     if (!event.reply) pending.push(`${head('init_ip_session_common')}"allocate a new session-${String(flow.traces).padStart(8, '0')}"`);
     if (event.outIface) pending.push(`${head('vf_ip_route_input_common')}"find a route: flag=04000000 gw-${event.next} via ${event.outIface}"`);
     if (event.verdict === 'accept') pending.push(`${head('fw_forward_handler')}"Allowed by Policy-${event.policy}:"`);
+    if (event.verdict === 'accept' && event.egress.src !== event.src) pending.push(`${head('__ip_session_run_tuple')}"SNAT ${event.src}->${event.egress.src}:1"`);
     if (event.verdict === 'deny') pending.push(`${head('fw_forward_handler')}"Denied by forward policy check (policy ${event.policy})"`);
+  }
+
+  network.onPacket((event) => {
+    if (event.device !== device) return;
+    if (sniffer && matches(event, { addr: sniffer.host })) sniff(event);
+    if (flow.enabled && flow.left && matches(event, flow.filter)) trace(event);
   });
 
   function stopSniffer() {
@@ -124,7 +143,7 @@ module.exports = function createFortios(network, device) {
 
   function startSniffer([iface = 'any', filter = '']) {
     const host = (filter.match(/(?:host\s+)?((?:\d{1,3}\.){3}\d{1,3})/) || [])[1] || null;
-    sniffer = { host, count: 0 };
+    sniffer = { iface, host, count: 0 };
     return approximate([`interfaces=[${iface}]`, `filters=[${filter || 'none'}]`]);
   }
 
@@ -136,8 +155,8 @@ module.exports = function createFortios(network, device) {
     const connected = network.addresses(device);
     return {
       version: '8.0.0', build: '0167', platform: 'FortiGate-VM64-KVM', mode: 'NAT', hostname: device, serial: 'FGVM01LAB0000002',
-      // Idle lab values: the status renderer needs them, no command here measures them.
-      resources: { buildDate: '250101', vmCpus: 2, ramMb: 4096, haMode: 'standalone', systemTime: new Date().toString().slice(0, 24), lastReboot: 'warm reboot' },
+      // Idle lab values, shared with the tickets: nothing here measures load.
+      resources: { ...IDLE_RESOURCES, buildDate: '250101', systemTime: new Date().toString().slice(0, 24) },
       interfaces: Object.entries(config.interfaces).map(([name, port], i) => {
         const [ip, bits] = (port.ip || '0.0.0.0/0').split('/');
         return { name, ip, mask: maskOf(Number(bits)), status: port.shutdown ? 'down' : 'up', speed: '1000', type: 'physical', alias: '', mac: `${macOf(device).slice(0, -2)}0${i}`, allowaccess: ['ping', 'https', 'ssh'] };
@@ -158,16 +177,25 @@ module.exports = function createFortios(network, device) {
       `5 packets transmitted, ${ok ? 5 : 0} packets received, ${ok ? 0 : 100}% packet loss`]);
   }
 
+  const filterBy = (key, value) => { flow.filter[key] = value; return real(); };
+
   const ACTIONS = {
     'exec.ping': (args) => ping(args.target),
     'sniffer.packet': (args) => startSniffer(args.snifferArgs || []),
-    'debug.flow.filter.addr': (args) => { flow.filter = args.ip; return real(); },
-    'debug.flow.filter.clear': () => { flow.filter = null; return real(); },
+    'debug.flow.filter.addr': (args) => filterBy('addr', args.ip),
+    'debug.flow.filter.saddr': (args) => filterBy('saddr', args.ip),
+    'debug.flow.filter.daddr': (args) => filterBy('daddr', args.ip),
+    'debug.flow.filter.proto': (args) => filterBy('proto', Number(args.proto)),
+    'debug.flow.filter.clear': () => { flow.filter = {}; return real(); },
+    // Accepted: the trace already shows function names and carries no timestamps to toggle.
+    'debug.flow.show.fn.enable': () => real(),
+    'debug.console.timestamp.enable': () => real(),
+    'debug.console.timestamp.disable': () => real(),
     'debug.flow.trace.start': (args) => { flow.left = Number(args.count) || 10; return real(); },
     'debug.flow.trace.stop': () => { flow.left = 0; return real(); },
     'debug.enable': () => { flow.enabled = true; return real(); },
     'debug.disable': () => { flow.enabled = false; return real(); },
-    'debug.reset': () => { Object.assign(flow, { enabled: false, filter: null, left: 0 }); return real(); },
+    'debug.reset': () => { Object.assign(flow, { enabled: false, filter: {}, left: 0 }); return real(); },
   };
 
   const parseError = (message) => real([message, 'Command fail. Return code -61']);
@@ -194,7 +222,8 @@ module.exports = function createFortios(network, device) {
     if (!line.trim()) return approximate(seen);
     const stopped = stopSniffer();
     const result = command(line);
-    return { ...result, lines: [...seen, ...stopped, ...result.lines] };
+    // Traffic the command itself caused is printed with it.
+    return { ...result, lines: [...seen, ...stopped, ...result.lines, ...pending.splice(0)] };
   }
 
   function help(line) {

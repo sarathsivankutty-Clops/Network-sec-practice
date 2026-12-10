@@ -159,7 +159,7 @@ test('a full run: answer, keep evidence, diagnose, fix, check and reset', async 
   await expect(page.locator('.nl-ps')).toHaveText('CORE-SW1#');
   await page.getByRole('button', { name: 'Check fix' }).click();
   await expect(dialog(page).locator('.nl-bad')).toHaveCount(0);
-  await expect(dialog(page).locator('.nl-ok')).toHaveCount(3);
+  await expect(dialog(page).locator('.nl-ok')).toHaveCount(4);
   await dialog(page).getByRole('button', { name: 'OK' }).click();
 
   await page.getByRole('button', { name: 'Reset network' }).click();
@@ -245,4 +245,68 @@ test('the Linux host has a terminal and the provider cloud does not', async ({ p
   await expect(page.locator('.nl-console')).toHaveAttribute('data-os', 'linux');
   await expect(node(page, 'ISP')).toHaveCount(0);
   await expect(page.locator('.nl-node[data-name="ISP"]')).toBeVisible();
+});
+
+test('Ctrl+C copies a selection while the pager waits', async ({ page }) => {
+  await start(page);
+  await node(page, 'FGT-HQ').click();
+  await type(page, 'get system status');
+  await expect(output(page)).toContainText('--More--');
+  await output(page).locator('.nl-pick').first().selectText();
+  const allowed = await cli(page).evaluate((i) => i.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', ctrlKey: true, bubbles: true, cancelable: true })));
+  expect(allowed).toBe(true);
+  await expect(output(page)).toContainText('--More--');
+});
+
+test('a failed "Start again" can be retried', async ({ page }) => {
+  await start(page);
+  await node(page, 'PC-HR').click();
+  await page.route('**/api/sessions**', (route) => route.abort());
+  await type(page, 'ipconfig');
+  await page.getByRole('button', { name: 'Start again' }).click();
+  await page.unroute('**/api/sessions**');
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeVisible();
+  page.problems.length = 0; // the aborted requests are the point of the test
+});
+
+test('the debrief can be reopened, and Reset progress deletes Network Lab runs', async ({ page }) => {
+  // The tests share one server, so the wipe is caught here; tests/net/server.cjs covers the deletion.
+  const deleted = [];
+  await page.route('**/api/runs', (route) => {
+    if (route.request().method() !== 'DELETE') return route.continue();
+    deleted.push(true);
+    return route.fulfill({ json: {} });
+  });
+  await page.route('**/api/backup', (route) => route.fulfill({ json: { data: null } }));
+  await start(page);
+  await node(page, 'PC-HR').click();
+  await type(page, 'ipconfig');
+  await output(page).getByText('169.254.').click();
+  await page.getByLabel('Faulty device').selectOption('CORE-SW1');
+  await page.getByLabel('Category').selectOption('dhcp');
+  await page.getByRole('button', { name: 'Confirm diagnosis' }).click();
+  await dialog(page).getByRole('button', { name: 'OK' }).click();
+  await expect(page.getByRole('button', { name: 'Confirm diagnosis' })).toBeHidden();
+  await page.getByRole('button', { name: 'View debrief' }).click();
+  await expect(dialog(page)).toContainText('ip helper-address 10.1.50.10');
+  await dialog(page).getByRole('button', { name: 'OK' }).click();
+
+  await rail(page, 'Progress').click();
+  await page.getByRole('button', { name: 'Reset progress' }).click();
+  await page.locator('#reset-word').fill('RESET');
+  await dialog(page).getByRole('button', { name: 'Reset progress' }).click();
+  await expect.poll(() => deleted.length).toBe(1);
+});
+
+test('device tabs move with the arrow keys and own their panel', async ({ page }) => {
+  await start(page);
+  await node(page, 'PC-HR').click();
+  await node(page, 'CORE-SW1').click();
+  await tab(page, 'CORE-SW1').focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(tab(page, 'PC-HR')).toBeFocused();
+  await expect(tab(page, 'PC-HR')).toHaveAttribute('aria-selected', 'true');
+  const panel = await tab(page, 'PC-HR').getAttribute('aria-controls');
+  await expect(page.locator(`#${panel}`)).toHaveAttribute('role', 'tabpanel');
 });

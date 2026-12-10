@@ -427,7 +427,7 @@
   async function confirmReset() {
     const field = h('input', { type: 'text', id: 'reset-word', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'reset-help' });
     const body = [
-      h('p', { text: 'This deletes every saved run, lab result, exam attempt, quiz box and setting in this browser. It cannot be undone. Export first if you might want it back.' }),
+      h('p', { text: 'This deletes every saved run, lab result, exam attempt, quiz box and setting in this browser, and the Network Lab run history on the local server. It cannot be undone. Export first if you might want it back.' }),
       h('div', { class: 'field' }, h('label', { for: 'reset-word', text: 'Type RESET to confirm' }), field, h('span', { id: 'reset-help', class: 'small muted', text: 'Capital letters.' }))
     ];
     const p = openDialog({

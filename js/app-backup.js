@@ -24,24 +24,39 @@
       if (data && data !== saved && Storage.getStatus().status === 'ok') push(data);
     };
 
-    try {
-      saved = (await api('GET', '/api/backup')).data;
-    } catch (_err) {
-      return;
-    }
-    if (read() === null && saved && Storage.importJSON(saved).ok) onRestored();
-
     // A reset must reach the server, or the next visit would restore what was deleted.
+    // Installed before connecting, so a reset made while the server is away still counts.
+    let connected = false;
+    let wiped = false;
+    const wipe = () => {
+      push(EMPTY);
+      api('DELETE', '/api/runs').catch(() => {});
+    };
     const reset = Storage.resetAll;
     Storage.resetAll = (word) => {
       const result = reset(word);
-      if (result.ok) push(EMPTY);
+      if (result.ok) {
+        wiped = true;
+        if (connected) wipe();
+      }
       return result;
     };
 
-    mirror();
-    window.setInterval(mirror, EVERY_MS);
-    document.addEventListener('visibilitychange', mirror);
+    async function connect() {
+      try {
+        saved = (await api('GET', '/api/backup')).data;
+      } catch (_err) {
+        window.setTimeout(connect, EVERY_MS);
+        return;
+      }
+      connected = true;
+      if (wiped) wipe();
+      else if (read() === null && saved && Storage.importJSON(saved).ok) onRestored();
+      mirror();
+      window.setInterval(mirror, EVERY_MS);
+      document.addEventListener('visibilitychange', mirror);
+    }
+    await connect();
   }
 
   window.FGTBackup = { start };

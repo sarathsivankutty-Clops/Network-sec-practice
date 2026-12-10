@@ -70,9 +70,12 @@ function iosCatalog({ commands, common }) {
   function search(tokens) {
     const first = lookup(usual, tokens);
     const all = lookup(trie, tokens);
-    if (first.status !== 'known') return all.status === 'known' ? all : first;
-    const typedInFull = all.status === 'known' && all.used > first.used && all.exact === all.used;
-    return typedInFull ? all : first;
+    if (first.status !== 'known') return all.status === 'unknown' ? first : all;
+    if (all.status === 'known' && all.used > first.used && all.exact === all.used) return all;
+    // A keyword that continues the usual command is not its argument ("int ran").
+    const node = first.command.split(' ').reduce((n, word) => n && n.children.get(word.toLowerCase()), trie);
+    const rest = node && lookup(node, tokens.slice(first.used));
+    return rest && rest.status === 'known' && rest.used ? { ...rest, used: first.used + rest.used } : first;
   }
 
   function resolve(line) {
@@ -100,7 +103,7 @@ function iosCatalog({ commands, common }) {
     const partial = tokens.length && !/\s$/.test(line) ? tokens.pop() : null;
     let nodes = [trie];
     for (const token of tokens) {
-      if (token.lower === 'no' && nodes[0] === trie) continue;
+      if ((token.lower === 'no' || token.lower === 'do') && nodes[0] === trie) continue;
       nodes = nodes.flatMap((n) => matching(n, token.lower));
     }
     const typed = partial ? partial.lower : '';

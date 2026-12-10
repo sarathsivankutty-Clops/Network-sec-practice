@@ -1,6 +1,6 @@
 'use strict';
 
-const { applyPipe } = require('../pipe.js');
+const { applyPipe, splitPipes } = require('../pipe.js');
 
 const personas = {
   ios: require('./ios.js'),
@@ -25,12 +25,13 @@ function createPersona(network, device) {
 
   // Filters are applied here, so no platform handles them command by command.
   function run(line) {
-    const at = line.indexOf('|');
-    if (at < 0) return persona.run(line);
-    const result = persona.run(line.slice(0, at).trimEnd());
+    const [command, ...filters] = splitPipes(os, line);
+    if (!filters.length) return persona.run(line);
+    // A bad filter is rejected before the command can change anything.
+    if (filters.some((f) => !applyPipe(os, [], f))) return { lines: BAD_FILTER[os], approximate: false };
+    const result = persona.run(command);
     if (result.lines[0] === NOT_SIMULATED) return result;
-    const lines = applyPipe(os, result.lines, line.slice(at + 1));
-    return lines ? { ...result, lines } : { lines: BAD_FILTER[os], approximate: false };
+    return { ...result, lines: filters.reduce((lines, f) => applyPipe(os, lines, f), result.lines) };
   }
 
   return { ...persona, run };

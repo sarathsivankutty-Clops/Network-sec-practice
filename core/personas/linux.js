@@ -4,7 +4,7 @@
 // handler is marked approximate.
 
 const { loadCatalog } = require('../catalog.js');
-const { approximate, notSimulated, isAddress, networkOf, macOf, lookup, real } = require('./common.js');
+const { approximate, notSimulated, isAddress, networkOf, broadcastOf, macOf, lookup, real } = require('./common.js');
 
 module.exports = function createLinux(network, device) {
   const catalog = loadCatalog('linux');
@@ -22,7 +22,7 @@ module.exports = function createLinux(network, device) {
         ...addresses.flatMap((a, i) => [
           `${i + 2}: ${a.iface}: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000`,
           `    link/ether ${macOf(device)} brd ff:ff:ff:ff:ff:ff`,
-          `    inet ${a.ip}/${a.bits} brd ${networkOf(a.ip, a.bits).replace(/\d+$/, '255')} scope global ${a.iface}`,
+          `    inet ${a.ip}/${a.bits} brd ${broadcastOf(a.ip, a.bits)} scope global ${a.iface}`,
         ])]);
     }
     if (what && 'route'.startsWith(what)) {

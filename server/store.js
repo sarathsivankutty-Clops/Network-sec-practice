@@ -36,6 +36,8 @@ function createStore(path) {
     scenarioId: r.scenario_id, mode: r.mode, solved: Boolean(r.solved), attempts: r.attempts, seconds: r.seconds, at: r.at,
   }));
 
+  const deleteRuns = () => { db.prepare('DELETE FROM runs').run(); };
+
   function putBackup(json, day = new Date().toISOString().slice(0, 10)) {
     assertProgress(json);
     db.prepare('INSERT INTO backups (day, data) VALUES (?, ?) ON CONFLICT(day) DO UPDATE SET data = excluded.data').run(day, json);
@@ -44,7 +46,7 @@ function createStore(path) {
   const getBackup = () => db.prepare('SELECT data FROM backups ORDER BY day DESC LIMIT 1').get()?.data ?? null;
   const backupDays = () => db.prepare('SELECT day FROM backups ORDER BY day DESC').all().map((r) => r.day);
 
-  return { recordRun, runs, putBackup, getBackup, backupDays, close: () => db.close() };
+  return { recordRun, runs, deleteRuns, putBackup, getBackup, backupDays, close: () => db.close() };
 }
 
 module.exports = { createStore };

@@ -33,6 +33,7 @@ const text = (body, key) => {
 
 // The first debrief of a run is its result.
 function diagnose(entry, body, store) {
+  if (!text(body, 'device') || !text(body, 'category')) throw new HttpError(400, 'name a device and a category');
   const result = entry.session.diagnose(body);
   if (entry.recorded) return result;
   entry.attempts += 1;
@@ -70,7 +71,7 @@ function readBody(req, limit = MAX_BODY) {
       if (size > limit) return reject(new HttpError(413, 'request too large'));
       try {
         const body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
-        if (!body || typeof body !== 'object') throw new Error('not an object');
+        if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error('not an object');
         return resolve(body);
       } catch {
         return reject(new HttpError(400, 'bad JSON'));
@@ -89,6 +90,7 @@ function api(sessions, store) {
       });
     }
     if (pathname === '/api/runs' && req.method === 'GET') return store.runs();
+    if (pathname === '/api/runs' && req.method === 'DELETE') { store.deleteRuns(); return {}; }
     if (pathname === '/api/backup' && req.method === 'GET') return { data: store.getBackup() };
     if (pathname === '/api/backup' && req.method === 'PUT') {
       store.putBackup(text(await readBody(req, MAX_BACKUP), 'data'));
@@ -141,15 +143,23 @@ function createServer({ store = createStore(':memory:') } = {}) {
     };
     try {
       // Rejecting other host names stops a web page from reaching the lab through DNS rebinding.
-      if (!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.host || '')) throw new HttpError(403, 'forbidden');
+      const [, host, port = ''] = /^(127\.0\.0\.1|localhost)(:\d+)?$/.exec(req.headers.host || '') || [];
+      if (!host) throw new HttpError(403, 'forbidden');
       let pathname;
       try {
         pathname = decodeURIComponent(req.url.split('?')[0]);
       } catch {
         throw new HttpError(400, 'bad path');
       }
-      if (pathname.startsWith('/api/')) send(200, await route(req, pathname));
-      else serveFile(res, pathname);
+      const isApi = pathname.startsWith('/api/');
+      // localhost and 127.0.0.1 have separate browser storage; two of them would overwrite each other's backup.
+      if (host === 'localhost') {
+        if (isApi) throw new HttpError(403, 'use http://127.0.0.1');
+        res.writeHead(302, { location: `http://127.0.0.1${port}${req.url}` });
+        res.end();
+      } else if (isApi) send(200, await route(req, pathname));
+      else if (req.method === 'GET' || req.method === 'HEAD') serveFile(res, pathname);
+      else throw new HttpError(405, 'method not allowed');
     } catch (err) {
       if (!err.status) console.error(err);
       send(err.status || 500, { error: err.status ? err.message : 'server error' });

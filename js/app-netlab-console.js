@@ -149,7 +149,8 @@
       const history = run.history[name] || [];
       const waiting = paused();
       // Tab and shortcuts still work while paused, so focus is never trapped.
-      if (waiting && (e.key === 'Enter' || (e.key.length === 1 && !e.altKey && !e.metaKey))) {
+      const copying = e.ctrlKey && (e.key !== 'c' || input.selectionStart !== input.selectionEnd || String(window.getSelection()) !== '');
+      if (waiting && !copying && (e.key === 'Enter' || (e.key.length === 1 && !e.altKey && !e.metaKey))) {
         e.preventDefault();
         page(waiting, e.ctrlKey ? 'q' : e.key);
         return;

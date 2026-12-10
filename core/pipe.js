@@ -43,7 +43,23 @@ function grep(lines, args) {
   const pattern = args.filter((a) => !a.startsWith('-')).join(' ');
   if (!pattern) return null;
   const match = matcher(pattern, flags.includes('i'));
+  if (flags.includes('f')) return blocks(lines, match);
   return lines.filter((l) => match(l) !== flags.includes('v'));
+}
+
+// FortiOS "grep -f": the whole edit block that holds each match.
+function blocks(lines, match) {
+  const keep = new Set();
+  lines.forEach((line, i) => {
+    if (!match(line)) return;
+    let from = i;
+    while (from > 0 && !/^\s*(edit|config) /.test(lines[from])) from -= 1;
+    const indent = lines[from].search(/\S/);
+    let to = i;
+    while (to < lines.length - 1 && !(lines[to].search(/\S/) === indent && /^\s*(next|end)$/.test(lines[to]))) to += 1;
+    for (let n = from; n <= to; n += 1) keep.add(n);
+  });
+  return lines.filter((_, i) => keep.has(i));
 }
 
 function findstr(lines, args) {
@@ -62,14 +78,25 @@ const FILTERS = {
     if (verb === 'grep') return grep(lines, rest);
     const count = Number((rest.join(' ').match(/\d+/) || [10])[0]);
     if (verb === 'head') return lines.slice(0, count);
-    if (verb === 'tail') return lines.slice(-count);
+    if (verb === 'tail') return lines.slice(Math.max(0, lines.length - count));
     return null;
   },
 };
+
+// Cuts at pipes that are not inside quotes.
+const segments = (text) => text.match(/(?:"[^"]*"|'[^']*'|[^|"']|["'])+|(?<=\|)(?=\||$)/g) || [''];
+
+// Splits a line into the command and its filters. IOS has one filter, and a
+// later "|" belongs to its pattern.
+function splitPipes(os, line) {
+  const [command, ...filters] = segments(line);
+  if (os === 'ios' && filters.length > 1) return [command.trimEnd(), filters.join('|')];
+  return [command.trimEnd(), ...filters];
+}
 
 function applyPipe(os, lines, spec) {
   const words = spec.match(/"[^"]*"|'[^']*'|\S+/g);
   return words ? FILTERS[os](lines, words) : null;
 }
 
-module.exports = { applyPipe };
+module.exports = { applyPipe, splitPipes };

@@ -1,6 +1,7 @@
 {
   "name": "fortigate-troubleshooting-lab",
   "private": true,
+  "engines": { "node": ">=22.13" },
   "description": "Offline FortiOS troubleshooting simulator. Dev dependencies are for browser tests only; the app has no runtime dependencies.",
   "scripts": {
     "start": "node server/server.js",

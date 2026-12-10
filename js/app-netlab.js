@@ -89,6 +89,7 @@
         const { sessionId, view } = await api('POST', '/api/sessions', { scenarioId, mode });
         openRun(sessionId, view, mode);
       } catch (err) {
+        if (run) endRun(); // a lost run that cannot restart goes back to the list
         picker.error = err.message;
         paintPicker();
       }
@@ -224,7 +225,7 @@
         map,
         tip: h('div', { class: 'nl-tip', text: 'Click a device to open its CLI' }),
         tabs: h('div', { class: 'nl-tabs' }),
-        terminal: h('div', { class: 'nl-terminal' }),
+        terminal: h('div', { class: 'nl-terminal', id: 'nl-panel', role: 'tabpanel' }),
         console: createConsole(consoleHandlers)
       };
       parts.topo = h('section', { class: 'nl-topo', 'aria-label': 'Network topology' }, map, parts.tip,
@@ -239,6 +240,7 @@
       parts.device = select('Faulty device', withCli(view).map((d) => [d.name, d.name]));
       parts.category = select('Category', view.categories.map((c) => [c.id, c.label]));
       parts.why = h('input', { type: 'text', 'aria-label': 'Explanation', placeholder: 'Explain the fault in one sentence (optional)' });
+      parts.confirm = button('Confirm diagnosis', confirmDiagnosis, 'btn-primary');
 
       swap(host, h('div', { class: 'nl' },
         h('header', { class: 'nl-head' },
@@ -252,7 +254,7 @@
           h('aside', { class: 'nl-side' }, parts.sidetabs, parts.side, parts.evidence),
           h('div', { class: 'nl-main' }, parts.topo, parts.tabs, parts.terminal)),
         h('footer', { class: 'nl-diag' }, h('strong', { text: 'My diagnosis' }), parts.device, parts.category, parts.why,
-          button('Confirm diagnosis', confirmDiagnosis, 'btn-primary'))));
+          parts.confirm)));
       paintSide();
       paintEvidence();
       paintDevices();
@@ -266,17 +268,30 @@
     function paintDevices() {
       drawMap(parts.map, run.view, { active: run.active, fault: run.debrief && run.debrief.device, tip: parts.tip, onOpen: openDevice });
       parts.topo.hidden = !run.map;
-      const tabs = h('div', { role: 'tablist', 'aria-label': 'Open devices' }, run.open.map((name, i) => h('button', {
-        type: 'button', role: 'tab', class: 'btn btn-sm', 'aria-selected': String(name === run.active), title: `Alt+${i + 1}`, onclick: () => openDevice(name)
+      const focused = parts.tabs.contains(document.activeElement) && document.activeElement.getAttribute('role') === 'tab';
+      const tabs = h('div', { role: 'tablist', 'aria-label': 'Open devices', onkeydown: moveTab }, run.open.map((name, i) => h('button', {
+        type: 'button', role: 'tab', class: 'btn btn-sm', 'aria-selected': String(name === run.active), 'aria-controls': 'nl-panel',
+        tabindex: name === run.active ? '0' : '-1', title: `Alt+${i + 1}`, onclick: () => openDevice(name)
       }, `${name}${run.prompts[name].includes('(config') ? ' *' : ''}${run.unread.has(name) ? ' •' : ''}`)));
       swap(parts.tabs, tabs, h('span', { class: 'nl-spacer' }), button(`${run.map ? 'Hide' : 'Show'} topology (Alt+T)`, toggleMap));
       if (run.lost) return;
       if (!run.active) {
-        swap(parts.terminal, h('div', { class: 'nl-empty' }, h('p', { text: 'Select a device on the map to open its CLI.' })));
+        swap(parts.terminal, h('div', { class: 'nl-empty' }, h('p', { text: run.map ? 'Select a device on the map to open its CLI.' : 'Select a device on the map to open its CLI. Show the topology first (Alt+T).' })));
         return;
       }
       if (parts.console.root.parentNode !== parts.terminal) swap(parts.terminal, parts.console.root);
       parts.console.show(run);
+      if (focused) parts.tabs.querySelector('[aria-selected="true"]').focus();
+    }
+
+    // Arrow keys move along the tabs and keep focus there (ARIA tab pattern).
+    function moveTab(e) {
+      const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const next = (run.open.indexOf(run.active) + step + run.open.length) % run.open.length;
+      openDevice(run.open[next]);
+      parts.tabs.querySelectorAll('[role="tab"]')[next].focus();
     }
 
     function toggleMap() {
@@ -343,6 +358,9 @@
           return;
         }
         run.debrief = res.debrief;
+        const correct = res.correct;
+        const reopen = button('View debrief', () => showDebrief(correct, explanation), 'btn-primary');
+        parts.confirm.replaceWith(reopen);
         paintDevices();
         showDebrief(res.correct, explanation);
       });
@@ -396,6 +414,12 @@
       if (e.key.toLowerCase() === 't') { e.preventDefault(); toggleMap(); }
       const n = Number(e.key);
       if (n && run.open[n - 1]) { e.preventDefault(); openDevice(run.open[n - 1]); }
+    });
+
+    window.addEventListener('beforeunload', (e) => {
+        if (!midRun()) return;
+        e.preventDefault();
+        e.returnValue = '';
     });
 
     function view() {

@@ -1,7 +1,7 @@
 # FortiGate Troubleshooting Lab — UI-to-Engine Contract
 
 All engine, scenario, dataset, storage, and quiz modules are already built and verified in this folder (`c:\Users\CLOPS_Sarath_S\Documents\Sec-ops`).
-They run **100% offline via double-clicking `index.html`** (`file://` compatible, zero build tools, zero `fetch()`).
+They run **100% offline via double-clicking `index.html`** (`file://` compatible, zero build tools). `fetch()` is used only by the Network Lab and `js/app-backup.js`, and only when not on `file://`.
 
 ## 1. Script load order in `index.html`
 
@@ -166,7 +166,7 @@ Optional sections (`ha, vips, ippools, addresses, services, vpn, sdwan, auth, ar
 
 ## Network Lab HTTP API
 
-Served by `server/server.js` on 127.0.0.1. POST and PUT need `content-type: application/json`; errors are `{ "error": "..." }` with a 4xx or 500 status.
+Served by `server/server.js` on 127.0.0.1. POST and PUT need `content-type: application/json`; errors are `{ "error": "..." }` with a 4xx or 500 status. A `localhost` page request is redirected to `127.0.0.1`; the API answers only on `127.0.0.1`.
 
 | Request | Reply |
 |---|---|
@@ -177,12 +177,15 @@ Served by `server/server.js` on 127.0.0.1. POST and PUT need `content-type: appl
 | `.../complete { device, line }` | `{ line }` |
 | `.../answer { questionId, value }` | `{ correct: boolean \| null }` (null outside guided mode) |
 | `.../check {}` | `{ results: [{ label, passed }], passed }` |
-| `.../diagnosis { device, category, evidence }` | `{ correct, attemptsLeft, debrief \| null }`; debrief is `{ device, category, solution, answers }` |
+| `.../diagnosis { device, category, evidence }` | `{ correct, attemptsLeft, debrief \| null }`; debrief is `{ device, category, solution, answers }`. `device` and `category` are required (400 otherwise); `evidence` is kept by the browser and not graded. After the debrief, the same reply is returned again |
 | `.../reset {}` | `{ view }` |
 | `GET /api/runs` | `[{ scenarioId, mode, solved, attempts, seconds, at }]`, newest first |
+| `DELETE /api/runs` | `{}` (Reset progress) |
 | `GET /api/backup` | `{ data: string \| null }` |
 | `PUT /api/backup { data }` | `{}` |
 
 `view` is `{ id, title, symptom, level, devices: [{ name, os, kind, x, y, addresses: [{ iface, ip }], prompt }], links: [[port, port]], questions: [{ id, type, text }], categories: [{ id, label }] }`. It never carries answers, faults or device configuration.
+
+Scenario content: a fault is `{ device, interface, key, value }`, or `{ device, key, value }` for a device setting such as `policies`, `routes` or `services`. A check is `{ type, device, expect }` with `type` `dhcp` (optional `subnet`), `ping` (`to`), `dns` (`name`) or `service` (`name`).
 
 A device with `os: "none"` has `prompt: null` and no terminal; commands for it return 404. A `line` of `"\u0003"` is Ctrl+C (it ends a FortiGate sniffer), and an empty line returns any debug or sniffer output waiting on that device.

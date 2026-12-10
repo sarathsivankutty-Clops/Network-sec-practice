@@ -63,6 +63,18 @@ async function main() {
     broken: await get('/%E0%A4%A'),
   };
   const after = await get('/api/scenarios');
+  const fresh = (await post('/api/sessions', { scenarioId: 'e04' })).json().sessionId;
+  const strict = {
+    empty: await post(`/api/sessions/${fresh}/diagnosis`, {}),
+    blank: await post(`/api/sessions/${fresh}/diagnosis`, { device: '', category: '' }),
+    array: await post(`/api/sessions/${fresh}/diagnosis`, '[]'),
+    posted: await post('/index.html', {}),
+    removed: await request(port, 'DELETE', '/js/app.js'),
+    elsewhere: await get('/api/scenarios', { headers: { host: `localhost:${port}` } }),
+  };
+  const moved = await new Promise((resolve) => http.get({ host: '127.0.0.1', port, path: '/index.html', headers: { host: `localhost:${port}` } }, (r) => { r.resume(); resolve(r); }));
+  const wiped = await request(port, 'DELETE', '/api/runs');
+  const left = await get('/api/runs');
   server.close();
 
   test('lists and creates sessions without the answer', () => {
@@ -99,6 +111,15 @@ async function main() {
     assert.strictEqual(rejected.status, 400);
     assert(loaded.json().data.length > 200000);
   });
+  test('an incomplete diagnosis does not use an attempt', () => {
+    assert.deepStrictEqual([strict.empty.status, strict.blank.status, strict.array.status], [400, 400, 400]);
+  });
+  test('files are read only', () => assert.deepStrictEqual([strict.posted.status, strict.removed.status], [405, 405]));
+  test('localhost is sent to 127.0.0.1, so there is one browser storage', () => {
+    assert.strictEqual(strict.elsewhere.status, 403);
+    assert.deepStrictEqual([moved.statusCode, moved.headers.location], [302, `http://127.0.0.1:${port}/index.html`]);
+  });
+  test('runs can be deleted', () => assert.deepStrictEqual([wiped.status, left.json()], [200, []]));
   test('the server still answers', () => assert.strictEqual(after.status, 200));
   done();
 }

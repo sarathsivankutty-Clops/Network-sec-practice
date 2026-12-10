@@ -14,8 +14,9 @@
     { "device": "CORE-SW1", "commands": ["configure terminal", "interface vlan 20", "ip helper-address 10.1.50.10", "end"] }
   ],
   "checks": [
-    { "type": "dhcp", "device": "PC-HR", "expect": true },
-    { "type": "dhcp", "device": "PC-FIN", "expect": true },
-    { "type": "ping", "device": "PC-HR", "to": "10.1.50.10", "expect": true }
+    { "type": "dhcp", "device": "PC-HR", "subnet": "10.1.20.0/24", "expect": true },
+    { "type": "dhcp", "device": "PC-FIN", "subnet": "10.1.10.0/24", "expect": true },
+    { "type": "ping", "device": "PC-HR", "to": "10.1.50.10", "expect": true },
+    { "type": "ping", "device": "PC-FIN", "to": "10.1.50.10", "expect": true }
   ]
 }

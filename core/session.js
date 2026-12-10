@@ -19,9 +19,13 @@ class SessionError extends Error {
 
 const normal = (value) => String(value ?? '').trim().toLowerCase();
 
-const label = ({ type, device, to, expect }) => (type === 'dhcp'
-  ? `${device} ${expect ? 'gets' : 'does not get'} an address from DHCP`
-  : `${device} ${expect ? 'can' : 'cannot'} reach ${to}`);
+// The expected subnet stays out of the text: it would answer questions about the VLAN.
+const label = ({ type, device, to, name, subnet, expect }) => ({
+  dhcp: `${device} ${expect ? 'gets' : 'does not get'} an address from DHCP${subnet ? ' on its own network' : ''}`,
+  ping: `${device} ${expect ? 'can' : 'cannot'} reach ${to}`,
+  dns: `${device} ${expect ? 'can' : 'cannot'} resolve ${name}`,
+  service: `${name} ${expect ? 'is' : 'is not'} running on ${device}`,
+}[type]);
 
 function createSession(scenarioId, mode = 'guided') {
   if (!MODES.includes(mode)) throw new SessionError(`unknown mode "${mode}"`, 400);
@@ -30,6 +34,7 @@ function createSession(scenarioId, mode = 'guided') {
   let network;
   let personas;
   let wrong = 0;
+  let finished = null; // set by the first debrief; later answers do not change it
 
   function reset() {
     network = createNetwork(topology, scenario.faults);
@@ -80,13 +85,16 @@ function createSession(scenarioId, mode = 'guided') {
   }
 
   function diagnose({ device, category } = {}) {
+    if (finished) return structuredClone(finished);
     const correct = device === scenario.diagnosis.device && category === scenario.diagnosis.category;
     if (!correct) wrong += 1;
     const attemptsLeft = Math.max(0, MAX_WRONG - wrong);
     const debrief = correct || !attemptsLeft
       ? { ...scenario.diagnosis, solution: scenario.solution, answers: scenario.questions.map((q) => ({ id: q.id, answer: q.answer })) }
       : null;
-    return { correct, attemptsLeft, debrief: structuredClone(debrief) };
+    const result = { correct, attemptsLeft, debrief };
+    if (debrief) finished = result;
+    return structuredClone(result);
   }
 
   return {

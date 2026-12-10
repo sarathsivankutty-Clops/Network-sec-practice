@@ -11,6 +11,7 @@ const toDotted = (n) => [24, 16, 8, 0].map((s) => (n >>> s) & 255).join('.');
 const maskOf = (bits) => toDotted(bits === 0 ? 0 : (0xffffffff << (32 - bits)) >>> 0);
 const bitsOf = (mask) => toInt(mask).toString(2).split('1').length - 1;
 const networkOf = (ip, bits) => toDotted((toInt(ip) & toInt(maskOf(bits))) >>> 0);
+const broadcastOf = (ip, bits) => toDotted((toInt(ip) | ~toInt(maskOf(bits))) >>> 0);
 
 // A stable made-up address per device (VMware prefix).
 const macOf = (name) => {
@@ -23,17 +24,6 @@ const macOf = (name) => {
   return parts.join(':');
 };
 
-// Asks a DNS server of the device for a name or lists why it could not.
-function lookup(network, device, name, server) {
-  const config = network.config(device);
-  const lease = Object.values(config.interfaces).some((i) => i.dhcp) ? network.dhcp(device) : {};
-  const address = server || (config.dns || [])[0] || lease.dns;
-  if (!address) return { server: null, answered: false, ip: null };
-  const owner = network.deviceNames().find((n) => network.addresses(n).some((a) => a.ip === address));
-  const target = owner && network.config(owner);
-  const answered = Boolean(target && target.records && target.services.dns.running && network.ping(device, address).ok);
-  const key = name.toLowerCase().replace(/\.$/, '');
-  return { server: address, answered, ip: answered && Object.hasOwn(target.records, key) ? target.records[key] : null };
-}
+const lookup = (network, device, name, server) => network.resolve(device, name, server);
 
-module.exports = { real, approximate, notSimulated, isAddress, maskOf, bitsOf, networkOf, macOf, lookup };
+module.exports = { real, approximate, notSimulated, isAddress, maskOf, bitsOf, networkOf, broadcastOf, macOf, lookup };

@@ -42,7 +42,8 @@ function createNetwork(topology, faults) {
     interfaces[iface][key] = structuredClone(value);
   }
 
-  faults.forEach((f) => set(f.device, f.interface, f.key, f.value));
+  // A fault changes one interface setting, or one device setting when it names no interface.
+  faults.forEach((f) => (f.interface ? set(f.device, f.interface, f.key, f.value) : update(f.device, f.key, f.value)));
 
   // Floods one broadcast from the given frames and returns the layer 3 endpoints reached.
   // "first" is the port of the starting switch that leads to each one.
@@ -183,9 +184,12 @@ function createNetwork(topology, faults) {
     let device = from;
     let inIface = null;
     const drop = (reason, extra) => ({ ok: false, hops, packet, drop: { device, reason, ...extra } });
-    const see = (event) => listeners.forEach((fn) => fn({ device, inIface, reply: Boolean(session.reply), ...packet, ...event }));
+    let arrived = sent;
+    // src/dst as the packet arrived; egress as it leaves, after any translation.
+    const see = (event) => listeners.forEach((fn) => fn({ device, inIface, reply: Boolean(session.reply), ...arrived, egress: packet, ...event }));
 
     for (let hop = 0; hop <= MAX_HOPS; hop += 1) {
+      arrived = packet;
       if (inIface !== null) {
         const acl = devices[device].os === 'ios' && blockedBy(device, inIface, 'aclIn', packet);
         if (acl) return drop('acl', { acl });
@@ -207,18 +211,19 @@ function createNetwork(topology, faults) {
           return drop('policy', { policy: policy ? policy.id : 0 });
         }
         session.firewalls.add(device);
-        see({ outIface: found.iface, next: found.next, verdict: 'accept', policy: policy.id });
         if (policy.nat) packet = translate(device, packet, found.iface, session);
+        see({ outIface: found.iface, next: found.next, verdict: 'accept', policy: policy.id });
       } else if (forwarding) {
         see({ outIface: found.iface, next: found.next, verdict: 'forward' });
       }
       if (forwarding && devices[device].os === 'ios') {
-        const acl = blockedBy(device, found.iface, 'aclOut', packet);
-        if (acl) return drop('acl', { acl });
+        // IOS translates inside-to-outside traffic before it checks the outbound list.
         const interfaces = devices[device].interfaces;
         if (devices[device].natOverload && interfaces[inIface].nat === 'inside' && interfaces[found.iface].nat === 'outside') {
           packet = translate(device, packet, found.iface, session);
         }
+        const acl = blockedBy(device, found.iface, 'aclOut', packet);
+        if (acl) return drop('acl', { acl });
       }
       const next = domain(device, found.iface).find((m) => owns(m.device, found.next));
       if (!next) return drop('no answer from next hop');
@@ -291,26 +296,49 @@ function createNetwork(topology, faults) {
     return `169.254.${Math.floor(sum / 254) + 1}.${(sum % 254) + 1}`;
   }
 
-  function dhcp(device) {
+  const offeredScope = (device) => {
     const iface = clientInterface(device);
-    const scope = iface && !devices[device].interfaces[iface].released && findScope(device, iface);
+    return iface && !devices[device].interfaces[iface].released ? findScope(device, iface) : null;
+  };
+
+  function dhcp(device) {
+    const scope = offeredScope(device);
     if (!scope) return { ok: false, ip: linkLocal(device) };
     const { bits } = cidr(scope.subnet);
-    // shortcut: every client of a scope gets its first address, add offsets when a topology has two PCs in one VLAN.
-    return { ok: true, ip: scope.start, mask: toDotted(maskInt(bits)), gateway: scope.gateway, ...(scope.dns ? { dns: scope.dns } : {}) };
+    // Clients of one scope take consecutive addresses in topology order.
+    const before = Object.keys(devices).slice(0, Object.keys(devices).indexOf(device))
+      .filter((other) => offeredScope(other) === scope).length;
+    return { ok: true, ip: toDotted(toInt(scope.start) + before), mask: toDotted(maskInt(bits)), gateway: scope.gateway, ...(scope.dns ? { dns: scope.dns } : {}) };
   }
 
-  function check({ type, device, to, expect }) {
-    const result = type === 'dhcp' ? dhcp(device) : ping(device, to);
-    return result.ok === expect;
+  // Asks a DNS server of the device for a name.
+  function resolve(device, name, server) {
+    const settings = devices[device];
+    const lease = clientInterface(device) ? dhcp(device) : {};
+    const address = server || (settings.dns || [])[0] || lease.dns;
+    if (!address) return { server: null, answered: false, ip: null };
+    const owner = devices[ownerOf(address)];
+    const answered = Boolean(owner && owner.records && owner.services?.dns?.running && ping(device, address).ok);
+    const key = name.toLowerCase().replace(/\.$/, '');
+    return { server: address, answered, ip: answered && Object.hasOwn(owner.records, key) ? owner.records[key] : null };
   }
+
+  function passes({ type, device, to, name, subnet }) {
+    if (type === 'ping') return ping(device, to).ok;
+    if (type === 'dns') return Boolean(resolve(device, name).ip);
+    if (type === 'service') return Boolean(devices[device].services?.[name]?.running);
+    const lease = dhcp(device);
+    return lease.ok && (!subnet || inside(subnet, lease.ip));
+  }
+
+  const check = (wanted) => passes(wanted) === wanted.expect;
 
   const linked = (device, iface) => peers.has(`${device}:${iface}`);
 
   const peerOf = (device, iface) => peers.get(`${device}:${iface}`) || null;
   const deviceNames = () => Object.keys(devices);
 
-  return { config, set, update, dhcp, ping, check, linked, peerOf, deviceNames, addresses, route, macTable, translations, onPacket };
+  return { config, set, update, dhcp, ping, resolve, check, linked, peerOf, deviceNames, addresses, route, macTable, translations, onPacket };
 }
 
 module.exports = { createNetwork };

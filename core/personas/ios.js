@@ -8,7 +8,7 @@ const { real, approximate, notSimulated, isAddress, maskOf, bitsOf, networkOf, m
 const TYPES = { Gi: 'GigabitEthernet', Fa: 'FastEthernet', Te: 'TenGigabitEthernet', Vlan: 'Vlan', Po: 'Port-channel' };
 // Commands whose arguments the catalog also lists as keywords ("interface vlan").
 const OPEN_ENDED = ['interface', 'ip nat inside source', 'no ip nat inside source', 'access-list', 'no access-list',
-  'ip route', 'no ip route', 'ip access-group', 'no ip access-group', 'traceroute', 'ping'];
+  'ip route', 'no ip route', 'ip access-group', 'no ip access-group', 'ip address', 'traceroute', 'ping'];
 const cisco = (mac) => mac.replace(/:/g, '').replace(/(.{4})(?=.)/g, '$1.');
 const wildcard = (bits) => maskOf(bits).split('.').map((n) => 255 - Number(n)).join('.');
 
@@ -68,6 +68,7 @@ module.exports = function createIos(network, device) {
   const interfaces = () => network.config(device).interfaces;
   let mode = 'exec';
   let current = null;
+  let argumentAt = 0; // column of the first argument of the line being run, for the caret
 
   const prompt = () => `${device}${PROMPTS[mode]}`;
   const invalid = (at = 0) => real([`${' '.repeat(prompt().length + at)}^`, "% Invalid input detected at '^' marker.", '']);
@@ -152,10 +153,28 @@ module.exports = function createIos(network, device) {
 
   function enterInterface(args) {
     const name = shortName(args.join(''));
-    if (!name || !(interfaces()[name] || /^Vlan\d+$/.test(name))) return invalid('interface '.length);
+    if (!name || !(interfaces()[name] || /^Vlan\d+$/.test(name))) return invalid(argumentAt);
     current = name;
     mode = 'if';
     return real();
+  }
+
+  function ipAddress([ip, mask], remove) {
+    if (!isRouted()) return invalid();
+    if (remove) return set('ip', null);
+    if (!isAddress(ip) || !isAddress(mask)) return invalid(argumentAt);
+    return set('ip', `${ip}/${bitsOf(mask)}`);
+  }
+
+  function switchportMode([word = '']) {
+    const wanted = ['access', 'trunk'].find((m) => word && m.startsWith(word.toLowerCase()));
+    if (!wanted || /^Vlan/.test(current)) return invalid(argumentAt);
+    if (wanted === 'access' && port().vlan === undefined) set('vlan', 1);
+    // A new trunk carries every VLAN this device knows.
+    if (wanted === 'trunk' && !port().allowed) {
+      set('allowed', [...new Set([1, ...Object.values(interfaces()).flatMap((p) => p.allowed || (p.vlan ? [p.vlan] : []))])].sort((a, b) => a - b));
+    }
+    return set('mode', wanted);
   }
 
   function helper(args, remove) {
@@ -307,6 +326,11 @@ module.exports = function createIos(network, device) {
   };
   const INTERFACE = {
     ...CONFIG,
+    'ip address': (args) => ipAddress(args, false),
+    'no ip address': (args) => ipAddress(args, true),
+    'switchport mode': switchportMode,
+    'switchport mode access': () => switchportMode(['access']),
+    'switchport mode trunk': () => switchportMode(['trunk']),
     'ip access-group': (args) => accessGroup(args, false),
     'no ip access-group': (args) => accessGroup(args, true),
     'ip nat inside': () => natRole('inside'),
@@ -324,7 +348,7 @@ module.exports = function createIos(network, device) {
   const handled = new Set([EXEC, CONFIG, INTERFACE].flatMap(Object.keys));
 
   function execute(typed, rest) {
-    const open = OPEN_ENDED.find((base) => typed.startsWith(`${base} `));
+    const open = typed !== 'interface range' && OPEN_ENDED.find((base) => typed.startsWith(`${base} `));
     const command = open || typed;
     const args = open ? [...typed.slice(open.length + 1).split(' '), ...rest] : rest;
     if (command === 'end') { mode = 'exec'; return real(); }
@@ -345,6 +369,7 @@ module.exports = function createIos(network, device) {
     if (found.status === 'unknown') return invalid(found.at);
     if (found.status === 'incomplete') return real(['% Incomplete command.']);
     if (found.status === 'ambiguous') return real([`% Ambiguous command:  "${line.trim()}"`]);
+    argumentAt = found.args.length ? line.indexOf(found.args[0]) : line.length;
     return execute(found.command, found.args);
   }
 
