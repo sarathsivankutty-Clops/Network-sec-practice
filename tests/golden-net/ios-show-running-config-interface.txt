@@ -1,0 +1,9 @@
+SOURCE: https://www.cisco.com/c/en/us/support/docs/lan-switching/8021x/220919-troubleshoot-dot1x-on-catalyst-9000-seri.html | NOTE: 802.1X lines of the sample removed
+Building configuration...
+
+Current configuration : 148 bytes
+!
+interface TenGigabitEthernet1/0/4
+ switchport access vlan 50
+ switchport mode access
+end

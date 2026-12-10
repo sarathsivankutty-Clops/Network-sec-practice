@@ -163,7 +163,7 @@ function createNetwork(topology, faults) {
 
   function dhcp(device) {
     const iface = clientInterface(device);
-    const scope = iface && findScope(device, iface);
+    const scope = iface && !devices[device].interfaces[iface].released && findScope(device, iface);
     if (!scope) return { ok: false, ip: linkLocal(device) };
     const { bits } = cidr(scope.subnet);
     // shortcut: every client of a scope gets its first address, add offsets when a topology has two PCs in one VLAN.
@@ -175,7 +175,9 @@ function createNetwork(topology, faults) {
     return result.ok === expect;
   }
 
-  return { config, set, dhcp, ping, check };
+  const linked = (device, iface) => peers.has(`${device}:${iface}`);
+
+  return { config, set, dhcp, ping, check, linked };
 }
 
 module.exports = { createNetwork };

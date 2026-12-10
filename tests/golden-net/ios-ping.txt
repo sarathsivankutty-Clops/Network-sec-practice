@@ -1,0 +1,5 @@
+SOURCE: https://www.layer23-switch.com/blog/essential-cisco-cli-commands.html
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 192.168.1.1, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/2/3 ms

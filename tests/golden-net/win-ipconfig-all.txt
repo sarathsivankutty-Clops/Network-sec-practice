@@ -1,0 +1,20 @@
+SOURCE: https://learn.microsoft.com/en-us/answers/questions/2664642/cannot-access-internet-autoconfiguration-ipv4-addr | NOTE: labels from the sample; its page lost the three space indent; IPv6 and tunnel lines removed; values are the lab ones
+
+Windows IP Configuration
+
+   Host Name . . . . . . . . . . . . : PC-HR
+   Primary Dns Suffix  . . . . . . . :
+   Node Type . . . . . . . . . . . . : Mixed
+   IP Routing Enabled. . . . . . . . : No
+   WINS Proxy Enabled. . . . . . . . : No
+
+Ethernet adapter Ethernet0:
+
+   Connection-specific DNS Suffix  . :
+   Description . . . . . . . . . . . : Intel(R) 82574L Gigabit Network Connection
+   Physical Address. . . . . . . . . : <mac>
+   DHCP Enabled. . . . . . . . . . . : Yes
+   Autoconfiguration Enabled . . . . : Yes
+   Autoconfiguration IPv4 Address. . : <apipa>(Preferred)
+   Subnet Mask . . . . . . . . . . . : 255.255.0.0
+   Default Gateway . . . . . . . . . :
