@@ -1730,4 +1730,5 @@
 
   applySettings();
   render();
+  window.FGTBackup.start(() => { applySettings(); render(); });
 })();

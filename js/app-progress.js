@@ -20,6 +20,7 @@
           h('div', { class: 'panel' }, h('h2', { text: 'No runs yet' }),
             h('p', { class: 'muted', style: 'margin-bottom:12px', text: 'Finish or abandon a ticket and it shows up here with your hints, cleanup and best times.' }),
             h('button', { type: 'button', class: 'btn btn-primary', onclick: () => startRun(SCENARIOS[0], 'guided') }, icon('play'), 'Start first ticket (Guided)')),
+          networkRuns(),
           dangerZone());
       }
 
@@ -54,7 +55,25 @@
                 h('li', null, h('span', { class: 'num', text: String(habits.filterOrderErrors) }), h('span', { class: 'muted', text: ' runs enabled debug before setting a filter' }))),
               habits.topMissedCommands.length ? h('div', { style: 'margin-top:12px' }, h('p', { class: 'sub-h', text: 'Most-missed commands' }),
                 h('ul', { class: 'habit-list' }, habits.topMissedCommands.map((m) => h('li', null, h('code', { text: m.command }), h('span', { class: 'muted small', text: ` missed ${m.missCount}×` }))))) : null))),
+        networkRuns(),
         dangerZone());
+    }
+
+    // Network Lab results live in the server's database.
+    function networkRuns() {
+      if (location.protocol === 'file:') return null;
+      const body = h('p', { class: 'muted', text: 'Loading...' });
+      const section = h('section', { class: 'panel nl-runs', style: 'margin-top:16px', 'aria-labelledby': 'nr-h' },
+        h('h2', { id: 'nr-h', text: 'Network Lab' }), body);
+      window.FGTApi('GET', '/api/runs').then((runs) => {
+        if (!runs.length) { body.textContent = 'No finished Network Lab runs yet.'; return; }
+        body.replaceWith(h('table', { class: 'tbl', style: 'cursor:default' },
+          h('thead', null, h('tr', null, ['Scenario', 'Result', 'Mode', 'Attempts', 'Time', 'Date'].map((t) => h('th', { scope: 'col', text: t })))),
+          h('tbody', null, runs.slice(0, 20).map((run) => h('tr', { style: 'cursor:default' },
+            [run.scenarioId.toUpperCase(), run.solved ? 'Solved' : 'Revealed', run.mode, String(run.attempts), fmtTime(run.seconds), run.at.slice(0, 10)]
+              .map((t) => h('td', { text: t })))))));
+      }).catch((err) => { body.textContent = err.message; });
+      return section;
     }
 
     function dangerZone() {

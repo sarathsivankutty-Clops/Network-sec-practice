@@ -166,6 +166,33 @@ test('a full run: answer, keep evidence, diagnose, fix, check and reset', async 
   await expect(dialog(page).locator('.nl-bad').first()).toBeVisible();
 });
 
+test('a solved run appears on the Progress page', async ({ page }) => {
+  await start(page, 'Solo');
+  await node(page, 'PC-HR').click();
+  await type(page, 'ipconfig');
+  await output(page).getByText('169.254.').click();
+  await page.getByLabel('Faulty device').selectOption('CORE-SW1');
+  await page.getByLabel('Category').selectOption('dhcp');
+  await page.getByRole('button', { name: 'Confirm diagnosis' }).click();
+  await dialog(page).getByRole('button', { name: 'OK' }).click();
+  await rail(page, 'Progress').click();
+  await expect(page.locator('.nl-runs')).toContainText('E04');
+  await expect(page.locator('.nl-runs')).toContainText('Solved');
+});
+
+test('progress is mirrored to the server and an empty browser restores it', async ({ browser }) => {
+  const first = await browser.newPage();
+  await first.goto(SERVER);
+  await first.evaluate(() => window.FGTLab.Storage.updateSettings({ examThreshold: 83 }));
+  await expect.poll(async () => (await (await first.request.get(`${SERVER}api/backup`)).json()).data, { timeout: 10000 })
+    .toContain('83');
+  await first.close();
+  const second = await browser.newPage();
+  await second.goto(SERVER);
+  await expect.poll(() => second.evaluate(() => window.FGTLab.Storage.getSettings().examThreshold)).toBe(83);
+  await second.close();
+});
+
 test('leaving mid-run asks first', async ({ page }) => {
   await start(page);
   await rail(page, 'Home').click();

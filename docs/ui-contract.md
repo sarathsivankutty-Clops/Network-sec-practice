@@ -164,3 +164,23 @@ Optional sections (`ha, vips, ippools, addresses, services, vpn, sdwan, auth, ar
 - Question ids are a hash of the prompt, so editing a prompt gives it a new id.
 - Quiz set `exam-misses` repeats missed single-answer exam questions.
 
+## Network Lab HTTP API
+
+Served by `server/server.js` on 127.0.0.1. POST and PUT need `content-type: application/json`; errors are `{ "error": "..." }` with a 4xx or 500 status.
+
+| Request | Reply |
+|---|---|
+| `GET /api/scenarios` | `[{ id, title, symptom, level, topology, devices: string[] }]` |
+| `POST /api/sessions { scenarioId, mode }` (`guided`, `solo`, `exam`) | `{ sessionId, view }` |
+| `POST /api/sessions/:id/command { device, line }` | `{ lines: string[], approximate, prompt }` |
+| `.../help { device, line }` | `{ words: string[] }` |
+| `.../complete { device, line }` | `{ line }` |
+| `.../answer { questionId, value }` | `{ correct: boolean \| null }` (null outside guided mode) |
+| `.../check {}` | `{ results: [{ label, passed }], passed }` |
+| `.../diagnosis { device, category, evidence }` | `{ correct, attemptsLeft, debrief \| null }`; debrief is `{ device, category, solution, answers }` |
+| `.../reset {}` | `{ view }` |
+| `GET /api/runs` | `[{ scenarioId, mode, solved, attempts, seconds, at }]`, newest first |
+| `GET /api/backup` | `{ data: string \| null }` |
+| `PUT /api/backup { data }` | `{}` |
+
+`view` is `{ id, title, symptom, level, devices: [{ name, os, kind, x, y, addresses: [{ iface, ip }], prompt }], links: [[port, port]], questions: [{ id, type, text }], categories: [{ id, label }] }`. It never carries answers, faults or device configuration.

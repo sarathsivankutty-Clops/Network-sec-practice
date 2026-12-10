@@ -24,7 +24,7 @@ It is used for NSE 4 (FortiOS 8.0) exam practice: troubleshooting tickets, confi
 
 ## Constraints
 
-- Must keep working from `file://`: no `fetch()`, no ES modules, no CDN assets.
+- Must keep working from `file://`: no ES modules, no CDN assets, and `fetch()` only in code that first checks `location.protocol !== 'file:'` (Network Lab and `js/app-backup.js`).
 - Every module in `data/`, `scenarios/`, `labs/` and `exam/`, and every engine module in `js/`, is an IIFE that attaches to `window` and also sets `module.exports` for the Node tests. Keep both. The UI files (`js/app*.js`) attach to `window` only.
 - Script order in `index.html` matters: data, scenarios (`scenarios/helpers.js` before the tickets that use it), `cli-tree`, `device-render` (and any renderer files), `cli-engine`, `storage`, `topology`, `quiz-engine`, lab scripts, exam scripts, the `app-*.js` view files, then `app`. `tests/verify-index.cjs` enforces this.
 
@@ -59,11 +59,13 @@ Adding a scenario touches: the new file in `scenarios/`, its `<script>` tag in `
 
 ## Network Lab
 
-CommonJS, server side only; none of it is loaded by `index.html`.
+`core/` and `server/` are CommonJS and server side only; `index.html` does not load them.
 
 - `content/topologies/*.json` describe healthy networks; `content/scenarios/*.json` add faults, questions, a diagnosis, a solution and checks. `core/content.js` rejects unknown keys and names.
 - `core/net-sim.js` derives DHCP leases and reachability from configuration. `core/catalog.js` decides whether input is a documented command.
 - `core/personas/<os>.js` print from the simulator. A handler whose layout has no sample in `tests/golden-net/` (first line `SOURCE: <url>`) returns `approximate: true`. Unhandled but documented commands print `(output not simulated)`.
+- UI: `js/app-netlab.js` (picker, workspace, `window.FGTApi`), `app-netlab-map.js`, `app-netlab-console.js`; browser tests in `e2e/netlab.spec.cjs`, run against a server that Playwright starts on port 4183.
+- `server/store.js` keeps Network Lab runs and one daily backup of browser progress in `progress.db` (`FGT_DB` overrides). `js/app-backup.js` mirrors `localStorage` there and restores only into an empty browser. `file://` and `http://127.0.0.1` have separate browser storage; move progress between them with Export and Import.
 - `core/session.js` is the only place that sees answers. `server/server.js` exposes it, serves an allow list of folders and listens on 127.0.0.1 only.
 - A new scenario needs only its JSON file: `tests/net/scenarios.cjs` checks that the healthy network passes, the faults break it, the solution fixes it and the view hides the answer.
 

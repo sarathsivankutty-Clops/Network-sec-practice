@@ -45,6 +45,13 @@ async function main() {
     type: await post('/api/sessions', { scenarioId: 'e04' }, { headers: { 'content-type': 'text/plain' } }),
     large: await post(`${base}/command`, { device: 'PC-HR', line: 'a'.repeat(100000) }),
   };
+  await post(`${base}/diagnosis`, { device: 'CORE-SW1', category: 'dhcp' });
+  await post(`${base}/diagnosis`, { device: 'CORE-SW1', category: 'dhcp' });
+  const runs = await get('/api/runs');
+  const put = (data) => request(port, 'PUT', '/api/backup', { body: { data } });
+  const saved = await put(JSON.stringify({ runs: [], pad: 'x'.repeat(200000) }));
+  const rejected = await put('{');
+  const loaded = await get('/api/backup');
   const files = {
     index: await get('/'),
     script: await get('/js/app.js'),
@@ -81,6 +88,15 @@ async function main() {
     assert.strictEqual(files.index.status, 200);
     assert.strictEqual(files.script.status, 200);
     ['outside', 'sneaky', 'backslash', 'content', 'broken'].forEach((k) => assert(files[k].status >= 400 && files[k].status < 500, `${k} ${files[k].status}`));
+  });
+  test('a finished diagnosis is recorded once', () => {
+    assert.strictEqual(runs.json().length, 1);
+    assert.deepStrictEqual([runs.json()[0].scenarioId, runs.json()[0].solved, runs.json()[0].attempts], ['e04', true, 2]);
+  });
+  test('the progress backup round-trips and rejects bad data', () => {
+    assert.strictEqual(saved.status, 200);
+    assert.strictEqual(rejected.status, 400);
+    assert(loaded.json().data.length > 200000);
   });
   test('the server still answers', () => assert.strictEqual(after.status, 200));
   done();

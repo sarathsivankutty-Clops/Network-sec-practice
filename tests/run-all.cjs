@@ -3,7 +3,7 @@
 const { spawnSync } = require('child_process');
 const path = require('path');
 
-const FILES = ['verify-engine', 'verify-labs', 'verify-exam', 'verify-index', 'verify-coverage', 'verify-renderers', 'verify-renderers-system', 'verify-renderers-routing', 'verify-renderers-l2', 'verify-devices', 'verify-fortios-tree', 'net/catalog', 'net/content', 'net/net-sim', 'net/personas', 'net/scenarios', 'net/server'];
+const FILES = ['verify-engine', 'verify-labs', 'verify-exam', 'verify-index', 'verify-coverage', 'verify-renderers', 'verify-renderers-system', 'verify-renderers-routing', 'verify-renderers-l2', 'verify-devices', 'verify-fortios-tree', 'net/catalog', 'net/content', 'net/net-sim', 'net/personas', 'net/scenarios', 'net/store', 'net/server'];
 let failed = false;
 FILES.forEach((f) => {
   console.log(`\n== ${f}`);
